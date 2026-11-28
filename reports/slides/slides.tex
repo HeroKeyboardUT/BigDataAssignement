@@ -32,17 +32,17 @@
 		{Dữ liệu: Home Credit Default Risk (Kaggle)}
 	}
 	\note{%
-		Khánh Huy – khoảng 20 giây. Chào thầy và các bạn. Nhóm chúng em gồm ba sinh viên lớp
+		Hùng Cường – khoảng 20 giây. Chào thầy và các bạn. Nhóm chúng em gồm ba sinh viên lớp
 		L02: Doãn Phương Hùng Cường, Nguyễn Thiên Hào và Nguyễn Khắc Khánh Huy, dưới sự hướng
 		dẫn của thầy Đỗ Thanh Thái. Đề tài là Risk Studio: kho dữ liệu và hệ hỗ trợ quyết định
-		thẩm định tín dụng trên bộ dữ liệu Home Credit của Kaggle. Em trình bày bài toán và
-		kho dữ liệu, Thiên Hào trình bày phân tích và hệ hỗ trợ quyết định, Hùng Cường demo hệ
-		thống và trình bày hạn chế.}
+		thẩm định tín dụng trên bộ dữ liệu Home Credit của Kaggle. Mỗi bạn trình bày khoảng năm
+		phút: em trình bày bài toán và kho dữ liệu, Thiên Hào trình bày phân tích và thang hạng,
+		Khánh Huy trình bày kết quả chính sách, demo và hạn chế.}
 \end{frame}
 
 % ===================================================================== 2
 \begin{frame}{Bài toán thẩm định tín dụng}
-	\rsslide{Khánh Huy}{%
+	\rsslide{Hùng Cường}{%
 		\rsHead{01 · Bối cảnh}{Bài toán thẩm định tín dụng}
 		% left column (860 px)
 		\rsT[text=rsTeal]{128}{278.4}{\fBig}{356.255}
@@ -69,7 +69,7 @@
 		\rsTw{1291.67}{811.4}{467.33}{\fBody}{Đổi ngưỡng thì tỷ lệ duyệt và tỷ lệ vỡ nợ đổi ra sao?}
 	}
 	\note{%
-		Khánh Huy – khoảng 50 giây. Home Credit cho vay tiêu dùng với nhóm khách hàng có ít
+		Hùng Cường – khoảng 50 giây. Home Credit cho vay tiêu dùng với nhóm khách hàng có ít
 		hoặc không có lịch sử tín dụng. Mỗi hồ sơ là một quyết định cân bằng hai rủi ro: duyệt
 		quá lỏng thì mất vốn, duyệt quá chặt thì mất khách tốt. Thẩm định thủ công lại thiếu
 		nhất quán và khó giải thích. Hệ thống của nhóm đưa ra một trong ba đề xuất: duyệt, thẩm
@@ -81,7 +81,7 @@
 
 % ===================================================================== 3
 \begin{frame}{Người dùng và cấp quyết định}
-	\rsslide{Khánh Huy}{%
+	\rsslide{Hùng Cường}{%
 		\rsHead{02 · Người dùng}{Người dùng và cấp quyết định}
 		\rsTable{128}{278.4}{\fBody}{20}{465.92,449.28,748.8}{l,l,l}
 		\rsRow[th]{61.8}{Người dùng & Cấp quyết định & Quyết định cần hỗ trợ}
@@ -107,7 +107,7 @@
 		\rsTw[text=rsMuted]{1313}{822.2}{446}{\fSmall}{Chọn đề xuất cho từng hồ sơ, kèm lý do}
 	}
 	\note{%
-		Khánh Huy – khoảng 50 giây. Hệ thống phục vụ ba nhóm người dùng. Trưởng phòng rủi ro ra
+		Hùng Cường – khoảng 50 giây. Hệ thống phục vụ ba nhóm người dùng. Trưởng phòng rủi ro ra
 		quyết định chiến lược và chiến thuật: đặt ngưỡng hạng, các luật và chính sách cho từng
 		hạng. Chuyên viên thẩm định ra quyết định tác nghiệp trên từng hồ sơ. Ban điều hành giám
 		sát qua các KPI. Thẩm định tín dụng là quyết định bán cấu trúc: một phần mô hình hoá
@@ -119,7 +119,7 @@
 
 % ===================================================================== 4
 \begin{frame}{Dữ liệu nguồn}
-	\rsslide{Khánh Huy}{%
+	\rsslide{Hùng Cường}{%
 		\rsHead{03 · Kho dữ liệu}{Dữ liệu nguồn}
 		\rsT[text=rsTeal]{128}{278.4}{\fBig}{8}
 		\rsT[text=rsMuted]{128}{394.4}{\fSmall}{bảng CSV từ Kaggle}
@@ -146,7 +146,7 @@
 		{Dữ liệu gốc chỉ có số ngày tính lùi, nên ngày được sinh bằng hcdw synth-dates.}
 	}
 	\note{%
-		Khánh Huy – khoảng 40 giây. Dữ liệu nguồn là bộ Home Credit Default Risk trên Kaggle: 8
+		Hùng Cường – khoảng 40 giây. Dữ liệu nguồn là bộ Home Credit Default Risk trên Kaggle: 8
 		bảng CSV, khoảng 2,7 GB và khoảng 58,5 triệu dòng. Bảng application là trung tâm; tập
 		train có nhãn TARGET nên đóng vai khoản vay lịch sử, tập test chưa có nhãn nên đóng vai
 		hồ sơ mới. Các bảng còn lại là lịch sử tín dụng: bureau, hồ sơ cũ, trả góp, POS và thẻ.
@@ -158,7 +158,7 @@
 
 % ===================================================================== 5
 \begin{frame}{Kiến trúc tổng thể}
-	\rsslide{Khánh Huy}{%
+	\rsslide{Hùng Cường}{%
 		\rsHead{04 · Kho dữ liệu}{Kiến trúc tổng thể}
 		\begin{scope}[shift={(128,278.4)}]
 			\fill[rsBand,rounded corners=16\rspx] (0,0) rectangle ++(1664,352);
@@ -187,7 +187,7 @@
 		\end{scope}
 	}
 	\note{%
-		Khánh Huy – khoảng 50 giây. Hệ thống chia hai phần. Phần offline chạy bằng dòng lệnh
+		Hùng Cường – khoảng 50 giây. Hệ thống chia hai phần. Phần offline chạy bằng dòng lệnh
 		hcdw: ETL đọc 8 file CSV của Kaggle và nguồn ngày mô phỏng, làm sạch, gộp, nạp vào một
 		file DuckDB gồm ba lược đồ staging, dw và mart. Sau đó bước train học mô hình LightGBM
 		ngay trên kho, và bước score chấm mọi hồ sơ rồi ghi kết quả hạng A đến E trở lại kho.
@@ -199,7 +199,7 @@
 
 % ===================================================================== 6
 \begin{frame}{Mô hình đa chiều}
-	\rsslide{Khánh Huy}{%
+	\rsslide{Hùng Cường}{%
 		\rsHead{05 · Kho dữ liệu}{Mô hình đa chiều}
 		\rsT[text=rsTeal]{128}{278.4}{\fBig}{4}
 		\rsT{128}{394.4}{\fBody}{bảng sự kiện (fact)}
@@ -240,7 +240,7 @@
 		{Hai fact chính dùng chung dim\_customer và dim\_time, nên phân tích chéo (drill-across) được từ hồ sơ vay sang khoản vay bureau.}
 	}
 	\note{%
-		Khánh Huy – khoảng 45 giây. Kho dữ liệu gồm 4 bảng sự kiện và 8 bảng chiều. Phần phân
+		Hùng Cường – khoảng 45 giây. Kho dữ liệu gồm 4 bảng sự kiện và 8 bảng chiều. Phần phân
 		tích là một fact constellation: fact\_loan\_application có hạt là một hồ sơ vay,
 		fact\_bureau\_credit có hạt là một khoản vay ở bureau. Hai fact dùng chung chiều khách
 		hàng và chiều thời gian, nên có thể phân tích chéo. dim\_time đóng nhiều vai, ví dụ ngày
@@ -252,7 +252,7 @@
 
 % ===================================================================== 7
 \begin{frame}{ETL và cổng chất lượng}
-	\rsslide{Khánh Huy}{%
+	\rsslide{Hùng Cường}{%
 		\rsHead{06 · Kho dữ liệu}{ETL và cổng chất lượng}
 		\begin{scope}[shift={(128,278.4)}]
 			\rsNode{plain}{0}{0}{320}{150}{1 · Extract}{8 CSV + ngày mô phỏng vào staging}
@@ -277,7 +277,7 @@
 		\end{scope}
 	}
 	\note{%
-		Khánh Huy – khoảng 45 giây. Quy trình ETL đi qua các bước extract, clean, aggregate và
+		Hùng Cường – khoảng 45 giây. Quy trình ETL đi qua các bước extract, clean, aggregate và
 		load. Extract đọc 8 file CSV và nguồn ngày mô phỏng vào staging; clean áp dụng mười quy
 		tắc làm sạch R1 đến R10; aggregate gộp lịch sử tín dụng về một dòng mỗi khách; load nạp
 		các bảng chiều, bảng sự kiện và view phân tích. Mọi bước ghi vào một file tạm. Sau đó
@@ -472,13 +472,13 @@
 		0,0678. Mô hình không dùng giới tính. Bên phải là sáu luật: một luật phân khúc BR-SEG-01
 		và năm luật nghiệp vụ BR-RF-01 đến 05. Hạng của mỗi luật lấy từ tỷ lệ vỡ nợ lịch sử của
 		chính nhóm vi phạm, ví dụ khách đang quá hạn ở bureau vỡ nợ 16,11\% nên luật có hạng D.
-		Mỗi luật có mã và điều kiện rõ ràng, nên chuyên viên kiểm tra lại được. Tiếp theo, em
-		xin trình bày kết quả của chính sách.}
+		Mỗi luật có mã và điều kiện rõ ràng, nên chuyên viên kiểm tra lại được. Tiếp theo, Khánh
+		Huy sẽ trình bày kết quả của chính sách.}
 \end{frame}
 
 % ===================================================================== 13
 \begin{frame}{Kết quả chính sách}
-	\rsslide[accent]{Thiên Hào}{%
+	\rsslide[accent]{Khánh Huy}{%
 		\rsHead{12 · Hỗ trợ quyết định}{Kết quả chính sách}
 		\fill[rsPage,rounded corners=16\rspx] (128,278.4) rectangle ++(1664,256.8);
 		\rsT[text=rsInk]{160}{310.4}{\fSmallS}{Đề xuất trên mọi hồ sơ đã chấm (356.255)}
@@ -501,7 +501,7 @@
 		{hồ sơ bị luật hạ hạng so với hạng điểm (mọi hồ sơ)}
 	}
 	\note{%
-		Thiên Hào – khoảng 50 giây. Với chính sách mặc định, trên mọi hồ sơ đã chấm, hệ thống đề
+		Khánh Huy – khoảng 50 giây. Với chính sách mặc định, trên mọi hồ sơ đã chấm, hệ thống đề
 		xuất duyệt 51,86\%, chuyển thẩm định thêm 39,54\% và từ chối 8,59\%. Kết quả quan trọng
 		nhất: nhóm được duyệt chỉ vỡ nợ 3,37\%, so với 8,07\% của toàn bộ khoản vay lịch sử, tức
 		chưa bằng một nửa. Luật đã hạ hạng 13,55\% hồ sơ so với hạng điểm. Khối lượng thẩm định
@@ -511,7 +511,7 @@
 
 % ===================================================================== 14
 \begin{frame}{Mô phỏng chính sách trên Playground}
-	\rsslide{Thiên Hào}{%
+	\rsslide{Khánh Huy}{%
 		\rsHead{13 · Hỗ trợ quyết định}{Mô phỏng chính sách trên Playground}
 		\rsTable{128}{278.4}{\fSmall}{20}{179.2,286.72,197.12,232.96}{l,l,r,r}
 		\rsRow[th]{88.8}{Preset & Thay đổi & Approval rate & Default rate (approved)}
@@ -527,18 +527,18 @@
 		\rsShot{1072}{278.4}{720}{640}{images/page_playground.png}
 	}
 	\note{%
-		Thiên Hào – khoảng 50 giây. Trang Playground cho trưởng phòng rủi ro thử chính sách
+		Khánh Huy – khoảng 50 giây. Trang Playground cho trưởng phòng rủi ro thử chính sách
 		trước khi áp dụng. Có thể đổi ngưỡng hạng, quyết định và hạn mức của từng hạng, bật tắt
 		từng luật. Bảng bên trái là bốn preset so với hiện hành. Chuyển hạng C sang duyệt nâng
 		tỷ lệ duyệt lên 74,90\% nhưng vỡ nợ nhóm duyệt tăng lên 4,87\%. Siết ngưỡng làm vỡ nợ
 		giảm còn 2,22\% nhưng chỉ duyệt 29,31\%. Tắt luật thì duyệt 61,74\% và vỡ nợ 3,52\%.
 		Không có phương án nào vừa duyệt nhiều vừa ít vỡ nợ, nên Playground giúp người quyết
-		định thấy rõ đánh đổi. Tiếp theo, Hùng Cường sẽ demo trực tiếp trên web.}
+		định thấy rõ đánh đổi. Tiếp theo, em xin demo trực tiếp trên web.}
 \end{frame}
 
 % ===================================================================== 15
 \begin{frame}{Demo trực tiếp}
-	\rsslide{Hùng Cường}{%
+	\rsslide{Khánh Huy}{%
 		\rsHead{14 · Demo}{Demo trực tiếp}
 		% five demo steps; card 4 (the worked case) has a 2 px teal border
 		\foreach \y/\h/\n/\t/\s in {
@@ -560,7 +560,7 @@
 		\rsT[text=rsMuted]{936}{890.4}{\fSmall}{Ngày trên giao diện là ngày mô phỏng.}
 	}
 	\note{%
-		Hùng Cường – khoảng 2 phút 20 giây, chuyển sang trình duyệt. Một: Overview, chỉ năm KPI
+		Khánh Huy – khoảng 2 phút 20 giây, chuyển sang trình duyệt. Một: Overview, chỉ năm KPI
 		và biểu đồ tỷ lệ vỡ nợ theo lịch sử tín dụng. Hai: Analytics, thêm một chip lọc, đổi
 		Interval sang Year để roll-up, rồi bấm nút đổi hàng cột. Ba: Explorer, lọc một nhóm và
 		so với mọi hồ sơ. Bốn: mở Application details, hồ sơ 257416. Hạng điểm là C, nhưng hồ sơ
@@ -573,7 +573,7 @@
 
 % ===================================================================== 16
 \begin{frame}{Hạn chế và hướng phát triển}
-	\rsslide{Hùng Cường}{%
+	\rsslide{Khánh Huy}{%
 		\rsHead{15 · Đánh giá}{Hạn chế và hướng phát triển}
 		\rsT[text=rsMuted]{128}{278.4}{\fSmallS}{Hạn chế}
 		\rsT[text=rsTeal]{992}{278.4}{\fSmallS}{Hướng phát triển}
@@ -597,7 +597,7 @@
 				\rsT[text=rsMuted]{1020}{\y+57.8}{\fSmall}{\d}}
 	}
 	\note{%
-		Hùng Cường – khoảng 45 giây. Nhóm nhận thấy năm hạn chế chính, mỗi hạn chế có một hướng
+		Khánh Huy – khoảng 45 giây. Nhóm nhận thấy năm hạn chế chính, mỗi hạn chế có một hướng
 		khắc phục. Một, ngày là dữ liệu mô phỏng, nên cần ngày thật và nạp tăng dần. Hai, bộ
 		hiệu chỉnh PD được khớp và đo trên cùng dữ liệu, nên cần một tập holdout để kiểm định
 		thật. Ba, luật làm tỷ lệ duyệt giảm gần 10 điểm phần trăm nhưng vỡ nợ nhóm duyệt chỉ
@@ -617,7 +617,7 @@
 		{Risk Studio · CO4031 HK261 · Lớp L02 · GVHD: ThS. Đỗ Thanh Thái}
 	}
 	\note{%
-		Hùng Cường – khoảng 15 giây. Phần trình bày của nhóm đến đây là kết thúc. Tóm lại, nhóm
+		Khánh Huy – khoảng 15 giây. Phần trình bày của nhóm đến đây là kết thúc. Tóm lại, nhóm
 		đã xây dựng một kho dữ liệu từ 8 bảng Kaggle, một hệ hỗ trợ quyết định xếp hạng A đến E
 		kèm giải thích, và một trang mô phỏng chính sách. Cảm ơn thầy và các bạn đã lắng nghe;
 		nhóm rất mong nhận được câu hỏi và góp ý. Gợi ý phân công khi trả lời, theo bảng phân

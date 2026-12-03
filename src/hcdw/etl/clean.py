@@ -85,7 +85,10 @@ def clean_application(df: pd.DataFrame, settings: Settings) -> pd.DataFrame:
 
     # R4: income outliers
     income = df["amt_income_total"].astype(float)
-    cap = float(income.quantile(float(cfg["income_outlier_quantile"])))
+    # cleaning.income_cap_basis: the quantile of every application, or of the historical loans only (a
+    # cap that new applications cannot move, so an incremental run need not grade everything again).
+    basis = income if settings.income_cap_basis == "all" else income[out["is_train"]]
+    cap = float(basis.quantile(float(cfg["income_outlier_quantile"])))
     out["amt_income_total"] = income
     out["is_income_outlier"] = (income > cap).fillna(False).astype(bool)
     income_capped = income.clip(upper=cap)

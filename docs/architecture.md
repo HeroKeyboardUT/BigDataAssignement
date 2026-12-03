@@ -12,9 +12,13 @@ Hệ thống chia hai phần. **Offline** dựng kho, train mô hình và chấm
 ```mermaid
 flowchart LR
   subgraph OFF["Offline (CLI hcdw)"]
-    CSV["Kaggle CSV"] --> ETL["hcdw etl<br/>extract → clean → aggregate → load → quality"]
+    CSV["File nguồn<br/>(CSV, JSON Lines, Parquet)"] --> ETL["hcdw etl<br/>engine duckdb | spark<br/>hợp đồng staging → clean → load → quality"]
     SYN["hcdw synth-dates →<br/>data/synthetic/application_dates.csv<br/>(mô phỏng)"] -.-> ETL
     ETL --> DW[("hc.duckdb<br/>staging · dw · mart")]
+    ING["POST /api/ingest · hcdw ingest"] --> LAND["data/landing<br/>(một thư mục mỗi lô)"]
+    LAND --> WK["hcdw worker<br/>backfill | incremental<br/>dựng → chấm (mô hình có sẵn) → quality → công bố"]
+    WK --> DW
+    WK --> RUNS["data/ops/runs<br/>(nhật ký chạy)"]
     DW --> TR["hcdw train<br/>LightGBM 5-fold OOF + isotonic"]
     TR --> MD["models/<br/>model.pkl · oof_pd.parquet · metrics.json"]
     MD --> SC["hcdw score<br/>PD → hạng điểm; luật → hạng luật;<br/>hạng cuối; chính sách"]
@@ -23,18 +27,37 @@ flowchart LR
     FACT --> DW
   end
   subgraph ON["Serving (hcdw serve)"]
-    API["FastAPI /api/*<br/>OLAP · explore · assessment · grades ·<br/>policy · explain (+ what-if, simulator: chỉ API)"]
-    WEB["React SPA<br/>Overview · Analytics · Explorer<br/>Application details · Playground<br/>Tham khảo: Grades & model · Architecture"]
+    API["FastAPI /api/*<br/>OLAP · explore · assessment · grades ·<br/>policy · explain · ingest · pipeline<br/>(+ what-if, simulator: chỉ API)"]
+    WEB["React SPA<br/>Overview · Analytics · Explorer<br/>Application details · Playground · Pipeline<br/>Tham khảo: Grades & model · Architecture"]
     WEB -->|HTTP JSON| API
   end
   DW -->|chỉ đọc| API
   MD -->|đọc| API
+  MD -->|đọc| WK
+  RUNS -->|đọc| API
 ```
+
+Dữ liệu vào kho theo hai đường: `hcdw etl` dựng một lần từ một thư mục nguồn; cửa nạp nhận từng lô và `hcdw worker` dựng, chấm điểm, công bố hoặc từ chối từng lô ([pipeline.md](pipeline.md)). Cả hai đều chọn được engine `duckdb` hoặc `spark` ([engines.md](engines.md)).
+
+**Ba tầng dữ liệu.** Engine nào dựng thì dữ liệu cũng đi qua cùng ba tầng:
+
+- **bronze** là dữ liệu thô đúng như lúc giao;
+- **silver** là dữ liệu đã làm sạch và tách theo bảng, chia theo lô;
+- **gold** là dữ liệu đã tổng hợp để nuôi mô hình. Mô hình đọc `mart.v_application_wide`.
+
+| Tầng | engine `duckdb`, `storage: warehouse` (`rules: v1` hoặc `v2`) | engine `duckdb`, `storage: lake` (`rules: v2`) | engine `spark` (luôn `storage: lake`, `rules: v2`) |
+|---|---|---|---|
+| **bronze**: thô, như lúc giao | File nguồn hoặc lô trong `data/landing/`, đọc thẳng, không chép lại. `v2` đọc qua một view bronze tạm, có thêm `_batch_id`, `_source`, `_source_file` | `bronze/<nguồn>/_batch_id=<lô>/` (Parquet), DuckDB ghi | `bronze/<nguồn>/_batch_id=<lô>/` (Parquet), Spark ghi |
+| **silver**: đã làm sạch, tách theo bảng, chia theo lô | `staging.<bảng>` trong file kho, mỗi dòng mang `_batch_id`. `v1`: `TRY_CAST`, không có quarantine. `v2`: SQL của `rules.py`, dòng bị từ chối vào `staging.quarantine` | `silver/<bảng>/_batch_id=<lô>/` và `quarantine/<bảng>/_batch_id=<lô>/`, SQL của `rules.py` chạy trong DuckDB | Như cột bên trái, cùng SQL của `rules.py`, chạy bằng `spark.sql` |
+| **gold**: tổng hợp để nuôi mô hình | 8 bảng tổng hợp (`staging.agg_*`, `staging.application_calendar`), chạy `src/sql/transform/1*.sql` | `gold/<bảng>/`, cùng file `1*.sql` qua `aggregate_queries` | `gold/<bảng>/`, cùng file `1*.sql` qua `aggregate_queries` |
+| **Phục vụ** (chung) | Hợp đồng staging → `clean` (`staging.application_clean`) → `dw.*` (star schema) → `mart.*` (gồm `mart.v_application_wide`), trong file kho DuckDB | Như cột bên trái: `load_contract` nạp silver, quarantine và gold vào `staging.*` của kho, rồi chạy cùng các bước | Như cột bên trái |
+
+Với `rules: v2` và `storage: lake`, hai engine chỉ khác nhau ở bộ máy thực thi: cùng SQL quy tắc (`src/hcdw/rules.py`), cùng SQL tổng hợp (`src/sql/transform/1*.sql`), cùng layout lake (`src/hcdw/lake.py`), cùng kho. Các tầng phục vụ `dw` và `mart` dùng chung cho mọi tổ hợp. Bốn công tắc quyết định tổ hợp: `pipeline.engine` (`duckdb` | `spark`), `pipeline.rules` (`v1` | `v2`), `pipeline.storage` (`warehouse` | `lake`) và `pipeline.mode` (`backfill` | `incremental`). Mặc định v1 là `duckdb` / `v1` / `warehouse` / `backfill`. Preset `v2` là `spark` / `v2` / `lake` / `incremental`. Chi tiết: [engines.md](engines.md#ba-tầng-dữ-liệu).
 
 - `hcdw etl` mất khoảng 15 giây trên dữ liệu thật; `hcdw etl --score` chạy cả ba bước offline (thêm train + chấm điểm), khoảng 1,5 phút.
 - Sau `hcdw etl` (không `--score`), hai bảng fact DSS rỗng; KPI về hạng trả NULL và API thẩm định trả 503 cho tới khi chạy `hcdw score`.
 - Offline và serving dùng chung `src/dss/features.py`, `grading.py`, `rules.py` (SQL luật lấy từ `configs/settings.yaml`), nên chấm hàng loạt và chấm một hồ sơ cho cùng kết quả.
-- DuckDB chỉ cho một tiến trình ghi: tắt `hcdw serve` trước khi chạy `hcdw etl` hoặc `hcdw score` (hai lệnh này ghi kho).
+- `hcdw etl` và `hcdw worker` dựng vào file tạm `hc.duckdb.building` rồi mới thay file kho, nên chạy được khi `hcdw serve` đang mở; API thấy kho mới khi khởi động lại, hoặc ngay khi bật `api.reload_on_publish`. `hcdw score` ghi thẳng vào `hc.duckdb`, nên phải tắt `hcdw serve` trước. Ba lệnh dùng chung khoá `data/ops/pipeline.lock`: chỉ một lệnh ghi kho tại một thời điểm.
 
 **Phạm vi số liệu:** mọi số tổng hợp trên web (Overview, Analytics, Explorer, Playground, Grades & model) tính trên mọi hồ sơ đã chấm (khoản vay lịch sử + hồ sơ mới); chỉ số cần kết quả trả nợ (tỷ lệ vỡ nợ, tỷ lệ của luật, AUC…) chỉ tính trên khoản vay lịch sử. Sơ đồ ở §8. Chi tiết: [kpi_definitions.md](kpi_definitions.md), [dss_design.md](dss_design.md) §7.6b.
 
@@ -47,6 +70,7 @@ flowchart LR
 | Menu chính | Explorer | `/explore` | Trả lời "Rủi ro đang dồn vào phân khúc nào, và chính sách nào sẽ xử lý được?". Bộ lọc dạng chip kiểu Kibana (trường · toán tử · giá trị, lưu trên URL) → chỉ số của nhóm so với mọi hồ sơ (quy mô, tỷ lệ quyết định, rủi ro còn lại, rủi ro đã chặn, kết quả nhóm thẩm định thêm) → danh sách hồ sơ phân trang, chọn cột; bấm dòng để mở Application details |
 | Menu chính | Application details | `/applications-details` | Một hồ sơ: ba hạng, đề xuất, hạn mức, SHAP, luật vi phạm, thông tin khách |
 | Menu chính | Playground | `/playground` | Mô phỏng chính sách trên mọi hồ sơ đã chấm (tỷ lệ vỡ nợ trên khoản vay lịch sử). Preset Approve C, Loosen, Tighten, Rules off và nút Reset; 5 ô KPI chính (Approval rate, Approved credit, Default rate (approved), Credit at risk (approved), Manual review rate), mỗi ô ghi giá trị hiện hành → mô phỏng; Decision mix (thanh hiện hành so với mô phỏng) kèm Who moves; bảng Policy by grade (ngưỡng PD nhập theo bước 0,5 điểm %, quyết định, hạn mức; cột Loans, Default rate, Credit at risk); thẻ Rules (bật/tắt từng luật; đổi ngưỡng của BR-RF-01, BR-RF-02, BR-RF-03, BR-RF-05; BR-SEG-01 và BR-RF-04 chỉ bật/tắt). Giá trị "hiện hành" luôn là chính sách đang cấu hình (có luật) |
+| Menu chính | Pipeline | `/pipeline` | Các lô dữ liệu và từng lần chạy của worker: 4 giai đoạn Ingest → Build → Score → Publish kèm thời gian, hồ sơ của lô với hạng và quyết định, dòng bị cách ly (`rules: v2`), kiểm tra chất lượng. Tự cập nhật vài giây một lần. Chi tiết: [pipeline.md](pipeline.md) |
 | Chân sidebar (tham khảo) | Grades & model | `/grades` | Chọn phạm vi All applications / Historical loans / New applications (mặc định All); 2 ô chỉ số (Downgraded by rules, Model AUC); bảng Grade scale (chọn Score / Rule / Final); What drives the score; PD so với tỷ lệ vỡ nợ thực tế |
 | Chân sidebar (tham khảo) | Architecture | `/architecture` | Các sơ đồ thiết kế |
 
@@ -72,6 +96,7 @@ flowchart LR
 | `POST /api/policy/simulate` | Xếp hạng lại mọi hồ sơ đã chấm theo ngưỡng / luật / chính sách mới (tỷ lệ vỡ nợ chỉ trên khoản vay lịch sử); KPI của nhóm được duyệt; `transitions` (nhóm hồ sơ đổi hạng / quyết định so với chính sách hiện hành); `rules` | Playground |
 | `GET /api/policy/pd-distribution` | Phân bố PD của khoản vay lịch sử theo khoảng 0,5 điểm % (cộng khoảng tràn ≥ 30%) | Chỉ API (cho phân tích) |
 | `GET /api/explain/global` | AUC, bảng hiệu chỉnh, SHAP toàn cục (trên khoản vay lịch sử) | Grades & model |
+| `POST /api/ingest`, `GET /api/ingest/sources`, `GET /api/ingest[/{batch_id}]`, `GET /api/pipeline/status`, `GET /api/pipeline/runs[/{run_id}]` | Cửa nạp lô dữ liệu, trạng thái lô, worker và nhật ký chạy (hợp đồng: [pipeline.md](pipeline.md)) | Pipeline |
 | `POST /api/assessment/what-if` | Sửa vài trường của một hồ sơ rồi chấm lại | Chỉ API |
 | `GET /api/simulator/options`, `POST /api/simulator/score` | Chấm một hồ sơ nhập tay | Chỉ API |
 | `GET /api/health`, `GET /api/hierarchy`, `GET /api/score-curve`, `GET /api/dti-by-outcome`, `GET /api/bureau/kpis`, `GET /api/bureau/trend`, `GET /api/bureau/by-type` | Kiểm tra sống; phân cấp; đường điểm; DTI theo kết quả; phân tích chéo sang fact bureau (drill-across) | Chỉ API |
@@ -84,6 +109,7 @@ Người dùng (quản lý rủi ro, chuyên viên tín dụng) dùng web dashbo
 
 - Kho là một file DuckDB: lưu theo cột, xử lý vector hoá, không cần chạy server. Nạp lại toàn bộ 2,7 GB CSV mất khoảng 15 giây; `hcdw etl --score` (thêm train + chấm điểm) khoảng 1,5 phút.
 - Ngoài 8 file Kaggle còn một nguồn **mô phỏng**: `data/synthetic/application_dates.csv` (ngày nộp hồ sơ, ngày có kết quả), sinh bằng `hcdw synth-dates`.
+- Danh mục nguồn nằm ở mục `sources` của `configs/settings.yaml` (tên nguồn, bảng staging, định dạng, cột bắt buộc). `hcdw make-sources` mô phỏng các hệ thống nguồn bằng cùng dữ liệu Kaggle ở dạng CSV, JSON Lines và Parquet; dữ liệu cũng vào được theo lô qua `POST /api/ingest` / `hcdw ingest` ([pipeline.md](pipeline.md)).
 - Chỉ API được đọc kho. Trình duyệt không gửi SQL: tên chiều và chỉ số được kiểm tra theo danh sách cho phép, giá trị lọc đi qua tham số.
 - MotherDuck là bản sao trên cloud (không bắt buộc) để cả nhóm truy vấn mà không phải tải dữ liệu.
 
@@ -95,10 +121,12 @@ Bảy bước ghi vào file tạm `hc.duckdb.building`; chỉ khi mọi bước 
 
 ![Quy trình ETL](diagrams/02_etl_pipeline.svg)
 
-- Extract đọc mọi cột dạng chuỗi rồi `TRY_CAST` về kiểu khai báo, nên một giá trị lỗi không làm hỏng cả lần nạp 27 triệu dòng.
+- Extract đọc file theo đuôi (CSV đọc mọi cột dạng chuỗi; JSON Lines, JSON, Parquet giữ kiểu của file) rồi ép về kiểu khai báo trong `01_staging.sql`: `rules: v1` dùng `TRY_CAST` (giá trị lỗi thành NULL), `rules: v2` dùng quy tắc chung của `src/hcdw/rules.py` (dòng lỗi vào quarantine kèm lý do). Một giá trị lỗi không làm hỏng cả lần nạp 27 triệu dòng.
 - Quy tắc làm sạch R1–R10 viết bằng pandas (dễ đọc, có unit test); phần gộp nặng viết bằng SQL (nhanh).
 - Cổng chất lượng: 50 kiểm tra, gồm khoá chính, khoá ngoại, đủ số dòng, đối soát tổng tiền giữa staging và fact, kiểm tra nguồn ngày mô phỏng, và các kiểm tra nhất quán của bảng DSS (hạng khớp PD, hạng cuối không tốt hơn hạng điểm...). Khi chạy ETL, bảng DSS còn rỗng nên các kiểm tra DSS đạt mặc nhiên; `hcdw score` chạy lại cả bộ sau khi chấm. Nếu có kiểm tra không đạt, ETL dừng trước bước hoán đổi: xoá file tạm `hc.duckdb.building`, giữ nguyên kho đang dùng, vẫn ghi `dq_report.json` và thoát với mã 1.
 - Với `--score`, sau bước hoán đổi kho, ETL chạy tiếp `hcdw train` rồi `hcdw score`.
+- Với `pipeline.storage: lake` (engine `spark` luôn luôn; engine `duckdb` khi chọn, cùng `rules: v2`), bước extract và aggregate do data lake bronze → silver → gold làm, rồi DuckDB nạp hợp đồng staging ([engines.md](engines.md)).
+- Khi `hcdw worker` dựng kho, bước chấm điểm (mô hình có sẵn, không train lại) chạy trước cổng chất lượng, nên các kiểm tra DSS chạy trên kết quả thật; ở chế độ incremental chỉ bảng tổng hợp và kết quả chấm của khách bị ảnh hưởng được tính lại ([pipeline.md](pipeline.md)).
 
 File: [`docs/diagrams/02_etl_pipeline.svg`](diagrams/02_etl_pipeline.svg)
 
@@ -123,7 +151,7 @@ Mỗi bảng trong kho đến từ đâu: từ file Kaggle qua staging, bảng g
 
 - Các bảng con (1..N dòng mỗi khách) được gộp thành một hồ sơ tín dụng mỗi khách trước khi vào dimension.
 - Nguồn mô phỏng `application_dates.csv` → `staging.application_dates` → `staging.application_calendar` (độ lệch ngày so với ngày mốc) → `dim_time` và khoá ngày nộp / ngày có kết quả của `fact_loan_application`. Ngày mở / tất toán của khoản bureau cũng tính lệch theo ngày nộp hồ sơ.
-- Bảng DSS: `dim_risk_grade`, `dim_rule` lấy từ `configs/settings.yaml`; `fact_risk_assessment`, `fact_rule_hit` do `hcdw score` ghi từ mô hình và `mart.v_application_wide`.
+- Bảng DSS: `dim_risk_grade`, `dim_rule` lấy từ `configs/settings.yaml`; `fact_risk_assessment`, `fact_rule_hit` do `hcdw score` hoặc `hcdw worker` ghi từ mô hình và `mart.v_application_wide`.
 - `fact_bureau_credit` giữ grain của bureau và nối về `dim_customer` để phân tích chéo.
 
 File: [`docs/diagrams/04_data_lineage.svg`](diagrams/04_data_lineage.svg)
@@ -137,7 +165,7 @@ File: [`docs/diagrams/04_data_lineage.svg`](diagrams/04_data_lineage.svg)
 - Người dùng thêm một chip lọc (slice/dice) hoặc bấm Interval, ▲/▼, ×, + hay ⇄. Trạng thái (điều kiện, interval, hàng, cột, measure) ghi vào `?state=` nên chia sẻ được bằng link; trang gửi song song 5 yêu cầu (4 biểu đồ + bảng Cube).
 - API kiểm tra body bằng pydantic (sai kiểu → 422), rồi `cube.py` kiểm tra tên chiều và measure theo danh sách cho phép, tối đa 2 chiều hàng và 1 chiều cột, không lặp chiều (sai → 400). Giá trị lọc đi qua tham số.
 - Một câu SQL `WHERE application_id IN (nhóm) GROUP BY GROUPING SETS (...)` trên `mart.v_application_wide` trả ô, tổng phụ và tổng chung (null = mức tổng, "(missing)" = giá trị NULL thật). Bấm một ô thì mở Explorer với nhóm đó (drill-through).
-- Cube không cache; các truy vấn khác của API (Overview, Grades, Rules, SQL queries, Explorer `book`) được nhớ bằng `lru_cache`, vì kho là snapshot tĩnh cho tới lần ETL sau. Mỗi truy vấn cube mất khoảng 15–60 ms trên 356 nghìn hồ sơ.
+- Cube không cache; các truy vấn khác của API (Overview, Grades, Rules, SQL queries, Explorer `book`) được nhớ bằng `lru_cache`, vì API đọc một bản kho cố định: mặc định tới khi khởi động lại `hcdw serve`; khi bật `api.reload_on_publish`, API mở lại kho và xoá cache mỗi khi có bản mới được công bố. Mỗi truy vấn cube mất khoảng 15–60 ms trên 356 nghìn hồ sơ.
 
 File: [`docs/diagrams/05_request_flow.svg`](diagrams/05_request_flow.svg)
 
@@ -200,8 +228,9 @@ File: [`docs/diagrams/08_kpi_scope.svg`](diagrams/08_kpi_scope.svg)
 | Tầng | Công nghệ |
 |---|---|
 | Lưu trữ & OLAP | DuckDB (file local) · MotherDuck (bản cloud, không bắt buộc) |
-| ETL | Python 3.11+ · pandas · DuckDB SQL · CLI Typer (`hcdw`) |
+| ETL | Python 3.11+ · pandas · DuckDB SQL · PySpark 3.5 (engine `spark`, cần Java 17) · pyarrow · CLI Typer (`hcdw`) |
+| Nạp dữ liệu | Cửa nạp `POST /api/ingest` (FastAPI, python-multipart) · `hcdw worker` (khoá file, nhật ký JSON) |
 | Backend | FastAPI · Uvicorn · SQL có kiểm tra tên, giá trị qua tham số; `lru_cache` cho truy vấn của Overview, Grades, Rules, SQL queries và Explorer `book` (cube không cache) |
 | Frontend | React 18 · TypeScript · Tailwind CSS (design system màu teal) · Recharts · sơ đồ SVG vẽ tay |
 | Hỗ trợ quyết định | LightGBM (5-fold OOF) · scikit-learn (isotonic) · SHAP từ LightGBM · luật trong `configs/settings.yaml` |
-| Kiểm thử | pytest (ETL, API, DSS) · báo cáo chất lượng mỗi lần chạy |
+| Kiểm thử | pytest (ETL, API, DSS, hai engine, worker, incremental, Source Simulator) · báo cáo chất lượng mỗi lần chạy · Source Simulator (Streamlit, công cụ riêng) |

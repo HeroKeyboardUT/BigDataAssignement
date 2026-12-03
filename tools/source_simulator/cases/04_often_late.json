@@ -1,0 +1,884 @@
+{
+  "name": "04_often_late",
+  "history_types": [
+    "often_late"
+  ],
+  "application": {
+    "SK_ID_CURR": 920000004,
+    "NAME_CONTRACT_TYPE": "Cash loans",
+    "CODE_GENDER": "F",
+    "FLAG_OWN_CAR": "Y",
+    "FLAG_OWN_REALTY": "N",
+    "CNT_CHILDREN": 1,
+    "AMT_INCOME_TOTAL": 200300.0,
+    "AMT_CREDIT": 785700.0,
+    "AMT_ANNUITY": 39285.0,
+    "AMT_GOODS_PRICE": 754500.0,
+    "NAME_INCOME_TYPE": "State servant",
+    "NAME_EDUCATION_TYPE": "Secondary / secondary special",
+    "NAME_FAMILY_STATUS": "Single / not married",
+    "NAME_HOUSING_TYPE": "House / apartment",
+    "REGION_POPULATION_RELATIVE": 0.046921,
+    "DAYS_BIRTH": -11807,
+    "DAYS_EMPLOYED": -6628,
+    "DAYS_REGISTRATION": -4764.0,
+    "DAYS_ID_PUBLISH": -611,
+    "FLAG_MOBIL": 1,
+    "OCCUPATION_TYPE": "Sales staff",
+    "CNT_FAM_MEMBERS": 3.0,
+    "REGION_RATING_CLIENT": 3,
+    "REGION_RATING_CLIENT_W_CITY": 3,
+    "WEEKDAY_APPR_PROCESS_START": "FRIDAY",
+    "HOUR_APPR_PROCESS_START": 17,
+    "ORGANIZATION_TYPE": "Government",
+    "EXT_SOURCE_1": 0.5388,
+    "EXT_SOURCE_2": 0.4563,
+    "EXT_SOURCE_3": 0.3857,
+    "DAYS_LAST_PHONE_CHANGE": -438.0,
+    "AMT_REQ_CREDIT_BUREAU_YEAR": 2.0
+  },
+  "application_date": "2018-05-17",
+  "formats": {
+    "application": "jsonl",
+    "application_dates": "csv",
+    "bureau": "csv",
+    "bureau_balance": "csv",
+    "previous_application": "parquet",
+    "installments_payments": "parquet",
+    "pos_cash_balance": "parquet",
+    "credit_card_balance": "parquet"
+  },
+  "expected": {
+    "rule_hits": [
+      "BR-RF-02"
+    ],
+    "credit_history_status": "Clean history"
+  },
+  "history": {
+    "bureau": [
+      {
+        "SK_ID_CURR": 920000004,
+        "SK_ID_BUREAU": 92000000450,
+        "CREDIT_ACTIVE": "Active",
+        "CREDIT_CURRENCY": "currency 1",
+        "DAYS_CREDIT": -1618,
+        "CREDIT_DAY_OVERDUE": 0,
+        "DAYS_CREDIT_ENDDATE": 165.0,
+        "AMT_CREDIT_SUM": 163400.0,
+        "AMT_CREDIT_SUM_DEBT": 45900.0,
+        "AMT_CREDIT_SUM_OVERDUE": 0.0,
+        "CREDIT_TYPE": "Consumer credit",
+        "DAYS_CREDIT_UPDATE": -11
+      },
+      {
+        "SK_ID_CURR": 920000004,
+        "SK_ID_BUREAU": 92000000451,
+        "CREDIT_ACTIVE": "Closed",
+        "CREDIT_CURRENCY": "currency 1",
+        "DAYS_CREDIT": -810,
+        "CREDIT_DAY_OVERDUE": 0,
+        "DAYS_CREDIT_ENDDATE": -499.0,
+        "AMT_CREDIT_SUM": 255200.0,
+        "AMT_CREDIT_SUM_DEBT": 0.0,
+        "AMT_CREDIT_SUM_OVERDUE": 0.0,
+        "CREDIT_TYPE": "Consumer credit",
+        "DAYS_CREDIT_UPDATE": -53
+      },
+      {
+        "SK_ID_CURR": 920000004,
+        "SK_ID_BUREAU": 92000000452,
+        "CREDIT_ACTIVE": "Closed",
+        "CREDIT_CURRENCY": "currency 1",
+        "DAYS_CREDIT": -555,
+        "CREDIT_DAY_OVERDUE": 0,
+        "DAYS_CREDIT_ENDDATE": -384.0,
+        "AMT_CREDIT_SUM": 219100.0,
+        "AMT_CREDIT_SUM_DEBT": 0.0,
+        "AMT_CREDIT_SUM_OVERDUE": 0.0,
+        "CREDIT_TYPE": "Consumer credit",
+        "DAYS_CREDIT_UPDATE": -52
+      }
+    ],
+    "bureau_balance": [
+      {
+        "SK_ID_BUREAU": 92000000450,
+        "MONTHS_BALANCE": 0,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000450,
+        "MONTHS_BALANCE": -1,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000450,
+        "MONTHS_BALANCE": -2,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000450,
+        "MONTHS_BALANCE": -3,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000450,
+        "MONTHS_BALANCE": -4,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000450,
+        "MONTHS_BALANCE": -5,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000450,
+        "MONTHS_BALANCE": -6,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000450,
+        "MONTHS_BALANCE": -7,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000450,
+        "MONTHS_BALANCE": -8,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000450,
+        "MONTHS_BALANCE": -9,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000450,
+        "MONTHS_BALANCE": -10,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000450,
+        "MONTHS_BALANCE": -11,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000451,
+        "MONTHS_BALANCE": 0,
+        "STATUS": "C"
+      },
+      {
+        "SK_ID_BUREAU": 92000000451,
+        "MONTHS_BALANCE": -1,
+        "STATUS": "C"
+      },
+      {
+        "SK_ID_BUREAU": 92000000451,
+        "MONTHS_BALANCE": -2,
+        "STATUS": "C"
+      },
+      {
+        "SK_ID_BUREAU": 92000000451,
+        "MONTHS_BALANCE": -3,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000451,
+        "MONTHS_BALANCE": -4,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000451,
+        "MONTHS_BALANCE": -5,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000451,
+        "MONTHS_BALANCE": -6,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000451,
+        "MONTHS_BALANCE": -7,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000451,
+        "MONTHS_BALANCE": -8,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000451,
+        "MONTHS_BALANCE": -9,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000451,
+        "MONTHS_BALANCE": -10,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000451,
+        "MONTHS_BALANCE": -11,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000452,
+        "MONTHS_BALANCE": 0,
+        "STATUS": "C"
+      },
+      {
+        "SK_ID_BUREAU": 92000000452,
+        "MONTHS_BALANCE": -1,
+        "STATUS": "C"
+      },
+      {
+        "SK_ID_BUREAU": 92000000452,
+        "MONTHS_BALANCE": -2,
+        "STATUS": "C"
+      },
+      {
+        "SK_ID_BUREAU": 92000000452,
+        "MONTHS_BALANCE": -3,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000452,
+        "MONTHS_BALANCE": -4,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000452,
+        "MONTHS_BALANCE": -5,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000452,
+        "MONTHS_BALANCE": -6,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000452,
+        "MONTHS_BALANCE": -7,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000452,
+        "MONTHS_BALANCE": -8,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000452,
+        "MONTHS_BALANCE": -9,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000452,
+        "MONTHS_BALANCE": -10,
+        "STATUS": "0"
+      },
+      {
+        "SK_ID_BUREAU": 92000000452,
+        "MONTHS_BALANCE": -11,
+        "STATUS": "0"
+      }
+    ],
+    "previous_application": [
+      {
+        "SK_ID_PREV": 92000000401,
+        "SK_ID_CURR": 920000004,
+        "NAME_CONTRACT_TYPE": "Cash loans",
+        "AMT_ANNUITY": 13062.8,
+        "AMT_APPLICATION": 93900.0,
+        "NAME_CONTRACT_STATUS": "Approved",
+        "DAYS_DECISION": -807,
+        "NAME_CLIENT_TYPE": "Repeater",
+        "CNT_PAYMENT": 12.0,
+        "AMT_CREDIT": 93900.0,
+        "AMT_GOODS_PRICE": 93900.0
+      },
+      {
+        "SK_ID_PREV": 92000000402,
+        "SK_ID_CURR": 920000004,
+        "NAME_CONTRACT_TYPE": "Cash loans",
+        "AMT_ANNUITY": 11305.8,
+        "AMT_APPLICATION": 181300.0,
+        "NAME_CONTRACT_STATUS": "Approved",
+        "DAYS_DECISION": -1853,
+        "NAME_CLIENT_TYPE": "Repeater",
+        "CNT_PAYMENT": 12.0,
+        "AMT_CREDIT": 181300.0,
+        "AMT_GOODS_PRICE": 181300.0
+      },
+      {
+        "SK_ID_PREV": 92000000403,
+        "SK_ID_CURR": 920000004,
+        "NAME_CONTRACT_TYPE": "Cash loans",
+        "AMT_ANNUITY": 5593.1,
+        "AMT_APPLICATION": 313900.0,
+        "NAME_CONTRACT_STATUS": "Approved",
+        "DAYS_DECISION": -972,
+        "NAME_CLIENT_TYPE": "Repeater",
+        "CNT_PAYMENT": 12.0,
+        "AMT_CREDIT": 313900.0,
+        "AMT_GOODS_PRICE": 313900.0
+      }
+    ],
+    "installments_payments": [
+      {
+        "SK_ID_PREV": 92000000401,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 1,
+        "DAYS_INSTALMENT": -30.0,
+        "DAYS_ENTRY_PAYMENT": -31.0,
+        "AMT_INSTALMENT": 3795.4,
+        "AMT_PAYMENT": 3795.4
+      },
+      {
+        "SK_ID_PREV": 92000000401,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 2,
+        "DAYS_INSTALMENT": -60.0,
+        "DAYS_ENTRY_PAYMENT": -62.0,
+        "AMT_INSTALMENT": 3795.4,
+        "AMT_PAYMENT": 3795.4
+      },
+      {
+        "SK_ID_PREV": 92000000401,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 3,
+        "DAYS_INSTALMENT": -90.0,
+        "DAYS_ENTRY_PAYMENT": -93.0,
+        "AMT_INSTALMENT": 3795.4,
+        "AMT_PAYMENT": 3795.4
+      },
+      {
+        "SK_ID_PREV": 92000000401,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 4,
+        "DAYS_INSTALMENT": -120.0,
+        "DAYS_ENTRY_PAYMENT": -100.0,
+        "AMT_INSTALMENT": 3795.4,
+        "AMT_PAYMENT": 3795.4
+      },
+      {
+        "SK_ID_PREV": 92000000401,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 5,
+        "DAYS_INSTALMENT": -150.0,
+        "DAYS_ENTRY_PAYMENT": -154.0,
+        "AMT_INSTALMENT": 3795.4,
+        "AMT_PAYMENT": 3795.4
+      },
+      {
+        "SK_ID_PREV": 92000000401,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 6,
+        "DAYS_INSTALMENT": -180.0,
+        "DAYS_ENTRY_PAYMENT": -184.0,
+        "AMT_INSTALMENT": 3795.4,
+        "AMT_PAYMENT": 3795.4
+      },
+      {
+        "SK_ID_PREV": 92000000401,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 7,
+        "DAYS_INSTALMENT": -210.0,
+        "DAYS_ENTRY_PAYMENT": -189.0,
+        "AMT_INSTALMENT": 3795.4,
+        "AMT_PAYMENT": 3795.4
+      },
+      {
+        "SK_ID_PREV": 92000000401,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 8,
+        "DAYS_INSTALMENT": -240.0,
+        "DAYS_ENTRY_PAYMENT": -241.0,
+        "AMT_INSTALMENT": 3795.4,
+        "AMT_PAYMENT": 3795.4
+      },
+      {
+        "SK_ID_PREV": 92000000401,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 9,
+        "DAYS_INSTALMENT": -270.0,
+        "DAYS_ENTRY_PAYMENT": -246.0,
+        "AMT_INSTALMENT": 3795.4,
+        "AMT_PAYMENT": 3795.4
+      },
+      {
+        "SK_ID_PREV": 92000000401,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 10,
+        "DAYS_INSTALMENT": -300.0,
+        "DAYS_ENTRY_PAYMENT": -302.0,
+        "AMT_INSTALMENT": 3795.4,
+        "AMT_PAYMENT": 3795.4
+      },
+      {
+        "SK_ID_PREV": 92000000402,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 1,
+        "DAYS_INSTALMENT": -30.0,
+        "DAYS_ENTRY_PAYMENT": -33.0,
+        "AMT_INSTALMENT": 9721.9,
+        "AMT_PAYMENT": 9721.9
+      },
+      {
+        "SK_ID_PREV": 92000000402,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 2,
+        "DAYS_INSTALMENT": -60.0,
+        "DAYS_ENTRY_PAYMENT": -55.0,
+        "AMT_INSTALMENT": 9721.9,
+        "AMT_PAYMENT": 9721.9
+      },
+      {
+        "SK_ID_PREV": 92000000402,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 3,
+        "DAYS_INSTALMENT": -90.0,
+        "DAYS_ENTRY_PAYMENT": -92.0,
+        "AMT_INSTALMENT": 9721.9,
+        "AMT_PAYMENT": 9721.9
+      },
+      {
+        "SK_ID_PREV": 92000000402,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 4,
+        "DAYS_INSTALMENT": -120.0,
+        "DAYS_ENTRY_PAYMENT": -95.0,
+        "AMT_INSTALMENT": 9721.9,
+        "AMT_PAYMENT": 9721.9
+      },
+      {
+        "SK_ID_PREV": 92000000402,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 5,
+        "DAYS_INSTALMENT": -150.0,
+        "DAYS_ENTRY_PAYMENT": -151.0,
+        "AMT_INSTALMENT": 9721.9,
+        "AMT_PAYMENT": 9721.9
+      },
+      {
+        "SK_ID_PREV": 92000000402,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 6,
+        "DAYS_INSTALMENT": -180.0,
+        "DAYS_ENTRY_PAYMENT": -182.0,
+        "AMT_INSTALMENT": 9721.9,
+        "AMT_PAYMENT": 9721.9
+      },
+      {
+        "SK_ID_PREV": 92000000402,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 7,
+        "DAYS_INSTALMENT": -210.0,
+        "DAYS_ENTRY_PAYMENT": -213.0,
+        "AMT_INSTALMENT": 9721.9,
+        "AMT_PAYMENT": 9721.9
+      },
+      {
+        "SK_ID_PREV": 92000000402,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 8,
+        "DAYS_INSTALMENT": -240.0,
+        "DAYS_ENTRY_PAYMENT": -241.0,
+        "AMT_INSTALMENT": 9721.9,
+        "AMT_PAYMENT": 9721.9
+      },
+      {
+        "SK_ID_PREV": 92000000402,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 9,
+        "DAYS_INSTALMENT": -270.0,
+        "DAYS_ENTRY_PAYMENT": -270.0,
+        "AMT_INSTALMENT": 9721.9,
+        "AMT_PAYMENT": 9721.9
+      },
+      {
+        "SK_ID_PREV": 92000000402,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 10,
+        "DAYS_INSTALMENT": -300.0,
+        "DAYS_ENTRY_PAYMENT": -277.0,
+        "AMT_INSTALMENT": 9721.9,
+        "AMT_PAYMENT": 9721.9
+      },
+      {
+        "SK_ID_PREV": 92000000403,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 1,
+        "DAYS_INSTALMENT": -30.0,
+        "DAYS_ENTRY_PAYMENT": -23.0,
+        "AMT_INSTALMENT": 8544.3,
+        "AMT_PAYMENT": 8544.3
+      },
+      {
+        "SK_ID_PREV": 92000000403,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 2,
+        "DAYS_INSTALMENT": -60.0,
+        "DAYS_ENTRY_PAYMENT": -63.0,
+        "AMT_INSTALMENT": 8544.3,
+        "AMT_PAYMENT": 8544.3
+      },
+      {
+        "SK_ID_PREV": 92000000403,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 3,
+        "DAYS_INSTALMENT": -90.0,
+        "DAYS_ENTRY_PAYMENT": -93.0,
+        "AMT_INSTALMENT": 8544.3,
+        "AMT_PAYMENT": 8544.3
+      },
+      {
+        "SK_ID_PREV": 92000000403,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 4,
+        "DAYS_INSTALMENT": -120.0,
+        "DAYS_ENTRY_PAYMENT": -124.0,
+        "AMT_INSTALMENT": 8544.3,
+        "AMT_PAYMENT": 8544.3
+      },
+      {
+        "SK_ID_PREV": 92000000403,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 5,
+        "DAYS_INSTALMENT": -150.0,
+        "DAYS_ENTRY_PAYMENT": -151.0,
+        "AMT_INSTALMENT": 8544.3,
+        "AMT_PAYMENT": 8544.3
+      },
+      {
+        "SK_ID_PREV": 92000000403,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 6,
+        "DAYS_INSTALMENT": -180.0,
+        "DAYS_ENTRY_PAYMENT": -157.0,
+        "AMT_INSTALMENT": 8544.3,
+        "AMT_PAYMENT": 8544.3
+      },
+      {
+        "SK_ID_PREV": 92000000403,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 7,
+        "DAYS_INSTALMENT": -210.0,
+        "DAYS_ENTRY_PAYMENT": -212.0,
+        "AMT_INSTALMENT": 8544.3,
+        "AMT_PAYMENT": 8544.3
+      },
+      {
+        "SK_ID_PREV": 92000000403,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 8,
+        "DAYS_INSTALMENT": -240.0,
+        "DAYS_ENTRY_PAYMENT": -219.0,
+        "AMT_INSTALMENT": 8544.3,
+        "AMT_PAYMENT": 8544.3
+      },
+      {
+        "SK_ID_PREV": 92000000403,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 9,
+        "DAYS_INSTALMENT": -270.0,
+        "DAYS_ENTRY_PAYMENT": -274.0,
+        "AMT_INSTALMENT": 8544.3,
+        "AMT_PAYMENT": 8544.3
+      },
+      {
+        "SK_ID_PREV": 92000000403,
+        "SK_ID_CURR": 920000004,
+        "NUM_INSTALMENT_VERSION": 1.0,
+        "NUM_INSTALMENT_NUMBER": 10,
+        "DAYS_INSTALMENT": -300.0,
+        "DAYS_ENTRY_PAYMENT": -301.0,
+        "AMT_INSTALMENT": 8544.3,
+        "AMT_PAYMENT": 8544.3
+      }
+    ],
+    "pos_cash_balance": [
+      {
+        "SK_ID_PREV": 92000000401,
+        "SK_ID_CURR": 920000004,
+        "MONTHS_BALANCE": -1,
+        "CNT_INSTALMENT": 12.0,
+        "CNT_INSTALMENT_FUTURE": 11.0,
+        "NAME_CONTRACT_STATUS": "Active",
+        "SK_DPD": 0,
+        "SK_DPD_DEF": 0
+      },
+      {
+        "SK_ID_PREV": 92000000401,
+        "SK_ID_CURR": 920000004,
+        "MONTHS_BALANCE": -2,
+        "CNT_INSTALMENT": 12.0,
+        "CNT_INSTALMENT_FUTURE": 10.0,
+        "NAME_CONTRACT_STATUS": "Active",
+        "SK_DPD": 0,
+        "SK_DPD_DEF": 0
+      },
+      {
+        "SK_ID_PREV": 92000000401,
+        "SK_ID_CURR": 920000004,
+        "MONTHS_BALANCE": -3,
+        "CNT_INSTALMENT": 12.0,
+        "CNT_INSTALMENT_FUTURE": 9.0,
+        "NAME_CONTRACT_STATUS": "Active",
+        "SK_DPD": 0,
+        "SK_DPD_DEF": 0
+      },
+      {
+        "SK_ID_PREV": 92000000401,
+        "SK_ID_CURR": 920000004,
+        "MONTHS_BALANCE": -4,
+        "CNT_INSTALMENT": 12.0,
+        "CNT_INSTALMENT_FUTURE": 8.0,
+        "NAME_CONTRACT_STATUS": "Active",
+        "SK_DPD": 0,
+        "SK_DPD_DEF": 0
+      },
+      {
+        "SK_ID_PREV": 92000000401,
+        "SK_ID_CURR": 920000004,
+        "MONTHS_BALANCE": -5,
+        "CNT_INSTALMENT": 12.0,
+        "CNT_INSTALMENT_FUTURE": 7.0,
+        "NAME_CONTRACT_STATUS": "Active",
+        "SK_DPD": 0,
+        "SK_DPD_DEF": 0
+      },
+      {
+        "SK_ID_PREV": 92000000401,
+        "SK_ID_CURR": 920000004,
+        "MONTHS_BALANCE": -6,
+        "CNT_INSTALMENT": 12.0,
+        "CNT_INSTALMENT_FUTURE": 6.0,
+        "NAME_CONTRACT_STATUS": "Active",
+        "SK_DPD": 0,
+        "SK_DPD_DEF": 0
+      },
+      {
+        "SK_ID_PREV": 92000000402,
+        "SK_ID_CURR": 920000004,
+        "MONTHS_BALANCE": -1,
+        "CNT_INSTALMENT": 12.0,
+        "CNT_INSTALMENT_FUTURE": 11.0,
+        "NAME_CONTRACT_STATUS": "Active",
+        "SK_DPD": 0,
+        "SK_DPD_DEF": 0
+      },
+      {
+        "SK_ID_PREV": 92000000402,
+        "SK_ID_CURR": 920000004,
+        "MONTHS_BALANCE": -2,
+        "CNT_INSTALMENT": 12.0,
+        "CNT_INSTALMENT_FUTURE": 10.0,
+        "NAME_CONTRACT_STATUS": "Active",
+        "SK_DPD": 0,
+        "SK_DPD_DEF": 0
+      },
+      {
+        "SK_ID_PREV": 92000000402,
+        "SK_ID_CURR": 920000004,
+        "MONTHS_BALANCE": -3,
+        "CNT_INSTALMENT": 12.0,
+        "CNT_INSTALMENT_FUTURE": 9.0,
+        "NAME_CONTRACT_STATUS": "Active",
+        "SK_DPD": 0,
+        "SK_DPD_DEF": 0
+      },
+      {
+        "SK_ID_PREV": 92000000402,
+        "SK_ID_CURR": 920000004,
+        "MONTHS_BALANCE": -4,
+        "CNT_INSTALMENT": 12.0,
+        "CNT_INSTALMENT_FUTURE": 8.0,
+        "NAME_CONTRACT_STATUS": "Active",
+        "SK_DPD": 0,
+        "SK_DPD_DEF": 0
+      },
+      {
+        "SK_ID_PREV": 92000000402,
+        "SK_ID_CURR": 920000004,
+        "MONTHS_BALANCE": -5,
+        "CNT_INSTALMENT": 12.0,
+        "CNT_INSTALMENT_FUTURE": 7.0,
+        "NAME_CONTRACT_STATUS": "Active",
+        "SK_DPD": 0,
+        "SK_DPD_DEF": 0
+      },
+      {
+        "SK_ID_PREV": 92000000402,
+        "SK_ID_CURR": 920000004,
+        "MONTHS_BALANCE": -6,
+        "CNT_INSTALMENT": 12.0,
+        "CNT_INSTALMENT_FUTURE": 6.0,
+        "NAME_CONTRACT_STATUS": "Active",
+        "SK_DPD": 0,
+        "SK_DPD_DEF": 0
+      },
+      {
+        "SK_ID_PREV": 92000000403,
+        "SK_ID_CURR": 920000004,
+        "MONTHS_BALANCE": -1,
+        "CNT_INSTALMENT": 12.0,
+        "CNT_INSTALMENT_FUTURE": 11.0,
+        "NAME_CONTRACT_STATUS": "Active",
+        "SK_DPD": 0,
+        "SK_DPD_DEF": 0
+      },
+      {
+        "SK_ID_PREV": 92000000403,
+        "SK_ID_CURR": 920000004,
+        "MONTHS_BALANCE": -2,
+        "CNT_INSTALMENT": 12.0,
+        "CNT_INSTALMENT_FUTURE": 10.0,
+        "NAME_CONTRACT_STATUS": "Active",
+        "SK_DPD": 0,
+        "SK_DPD_DEF": 0
+      },
+      {
+        "SK_ID_PREV": 92000000403,
+        "SK_ID_CURR": 920000004,
+        "MONTHS_BALANCE": -3,
+        "CNT_INSTALMENT": 12.0,
+        "CNT_INSTALMENT_FUTURE": 9.0,
+        "NAME_CONTRACT_STATUS": "Active",
+        "SK_DPD": 0,
+        "SK_DPD_DEF": 0
+      },
+      {
+        "SK_ID_PREV": 92000000403,
+        "SK_ID_CURR": 920000004,
+        "MONTHS_BALANCE": -4,
+        "CNT_INSTALMENT": 12.0,
+        "CNT_INSTALMENT_FUTURE": 8.0,
+        "NAME_CONTRACT_STATUS": "Active",
+        "SK_DPD": 0,
+        "SK_DPD_DEF": 0
+      },
+      {
+        "SK_ID_PREV": 92000000403,
+        "SK_ID_CURR": 920000004,
+        "MONTHS_BALANCE": -5,
+        "CNT_INSTALMENT": 12.0,
+        "CNT_INSTALMENT_FUTURE": 7.0,
+        "NAME_CONTRACT_STATUS": "Active",
+        "SK_DPD": 0,
+        "SK_DPD_DEF": 0
+      },
+      {
+        "SK_ID_PREV": 92000000403,
+        "SK_ID_CURR": 920000004,
+        "MONTHS_BALANCE": -6,
+        "CNT_INSTALMENT": 12.0,
+        "CNT_INSTALMENT_FUTURE": 6.0,
+        "NAME_CONTRACT_STATUS": "Active",
+        "SK_DPD": 0,
+        "SK_DPD_DEF": 0
+      }
+    ],
+    "credit_card_balance": [
+      {
+        "SK_ID_PREV": 92000000401,
+        "SK_ID_CURR": 920000004,
+        "MONTHS_BALANCE": -1,
+        "AMT_BALANCE": 29532.71,
+        "AMT_CREDIT_LIMIT_ACTUAL": 135000.0,
+        "AMT_DRAWINGS_CURRENT": 0.0,
+        "AMT_PAYMENT_TOTAL_CURRENT": 5000.0,
+        "AMT_INST_MIN_REGULARITY": 4000.0,
+        "SK_DPD": 0,
+        "SK_DPD_DEF": 0
+      },
+      {
+        "SK_ID_PREV": 92000000401,
+        "SK_ID_CURR": 920000004,
+        "MONTHS_BALANCE": -2,
+        "AMT_BALANCE": 51181.25,
+        "AMT_CREDIT_LIMIT_ACTUAL": 135000.0,
+        "AMT_DRAWINGS_CURRENT": 0.0,
+        "AMT_PAYMENT_TOTAL_CURRENT": 5000.0,
+        "AMT_INST_MIN_REGULARITY": 4000.0,
+        "SK_DPD": 0,
+        "SK_DPD_DEF": 0
+      },
+      {
+        "SK_ID_PREV": 92000000401,
+        "SK_ID_CURR": 920000004,
+        "MONTHS_BALANCE": -3,
+        "AMT_BALANCE": 38301.66,
+        "AMT_CREDIT_LIMIT_ACTUAL": 135000.0,
+        "AMT_DRAWINGS_CURRENT": 0.0,
+        "AMT_PAYMENT_TOTAL_CURRENT": 5000.0,
+        "AMT_INST_MIN_REGULARITY": 4000.0,
+        "SK_DPD": 0,
+        "SK_DPD_DEF": 0
+      },
+      {
+        "SK_ID_PREV": 92000000401,
+        "SK_ID_CURR": 920000004,
+        "MONTHS_BALANCE": -4,
+        "AMT_BALANCE": 42560.7,
+        "AMT_CREDIT_LIMIT_ACTUAL": 135000.0,
+        "AMT_DRAWINGS_CURRENT": 0.0,
+        "AMT_PAYMENT_TOTAL_CURRENT": 5000.0,
+        "AMT_INST_MIN_REGULARITY": 4000.0,
+        "SK_DPD": 0,
+        "SK_DPD_DEF": 0
+      },
+      {
+        "SK_ID_PREV": 92000000401,
+        "SK_ID_CURR": 920000004,
+        "MONTHS_BALANCE": -5,
+        "AMT_BALANCE": 60114.41,
+        "AMT_CREDIT_LIMIT_ACTUAL": 135000.0,
+        "AMT_DRAWINGS_CURRENT": 0.0,
+        "AMT_PAYMENT_TOTAL_CURRENT": 5000.0,
+        "AMT_INST_MIN_REGULARITY": 4000.0,
+        "SK_DPD": 0,
+        "SK_DPD_DEF": 0
+      },
+      {
+        "SK_ID_PREV": 92000000401,
+        "SK_ID_CURR": 920000004,
+        "MONTHS_BALANCE": -6,
+        "AMT_BALANCE": 19512.91,
+        "AMT_CREDIT_LIMIT_ACTUAL": 135000.0,
+        "AMT_DRAWINGS_CURRENT": 0.0,
+        "AMT_PAYMENT_TOTAL_CURRENT": 5000.0,
+        "AMT_INST_MIN_REGULARITY": 4000.0,
+        "SK_DPD": 0,
+        "SK_DPD_DEF": 0
+      }
+    ]
+  }
+}

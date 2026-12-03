@@ -54,9 +54,9 @@ File: [`docs/diagrams/03_star_schema.svg`](diagrams/03_star_schema.svg). Toàn b
 | `dim_bureau_category` là **junk dimension** (trạng thái × loại tín dụng × tiền tệ, vài chục dòng) | Fact chỉ còn khoá và measure, không lặp lại chuỗi văn bản 1,7 triệu lần. Slice theo trạng thái hay loại vẫn chỉ cần một join |
 | `dim_time` đóng hai vai trò trên mỗi fact: ngày nộp / ngày có kết quả (`fact_loan_application`), ngày mở / ngày tất toán (`fact_bureau_credit`) | Dùng chung một bảng lịch, không phải tạo bảng ngày thứ hai. Ngày tất toán không dùng được thì để NULL (FK cho phép NULL) |
 | Measure chi tiết (`max_dpd_days`, `prev_approval_rate`...) đặt trên fact | Bucket nằm ở dimension để slice; số liệu chính xác nằm ở fact để tính toán và cho model |
-| Surrogate key bằng `ROW_NUMBER()` | Có thể tạo lại y hệt mỗi lần full refresh (dữ liệu là snapshot tĩnh) |
-| SCD type 1 | Chỉ có 1 snapshot nên không có lịch sử thay đổi để lưu |
-| Full refresh thay vì incremental | Nguồn là file tĩnh. Chạy lại toàn bộ chỉ mất khoảng 15 giây với DuckDB |
+| Surrogate key bằng `ROW_NUMBER()` | Cùng dữ liệu đầu vào cho cùng khoá. Khoá có thể đổi khi một lô mới được công bố, nên mọi thứ dùng qua nhiều lần dựng kho (kết quả chấm được chép sang, API, đối chiếu) đều tham chiếu khoá tự nhiên `application_id` |
+| SCD type 1 | Hồ sơ không đổi sau khi gửi (bản giao đầu tiên được giữ), lịch sử chỉ được ghi thêm, nên không có thay đổi nào cần lưu lịch sử |
+| Tầng `dw` luôn dựng lại toàn bộ từ hợp đồng staging | Kể cả ở chế độ `incremental` của worker: chế độ này chỉ tính lại bảng tổng hợp staging và kết quả chấm của khách bị ảnh hưởng ([pipeline.md](pipeline.md)); dựng lại dimension và fact chỉ mất khoảng 5 giây với DuckDB |
 | Build vào file tạm `hc.duckdb.building`, chỉ thay file đang dùng khi mọi bước xong và mọi kiểm tra chất lượng đạt | Lần chạy lỗi hoặc dữ liệu không đạt kiểm tra không làm hỏng kho đang dùng: file tạm bị xoá, lệnh thoát với mã 1 |
 | Ràng buộc PK / FK / CHECK / NOT NULL | Kiểm tra toàn vẹn ngay lúc load. `quality.py` kiểm tra lại và xuất báo cáo |
 
@@ -68,8 +68,8 @@ DDL: `src/sql/ddl/04_dss.sql`. Thiết kế đầy đủ: [dss_design.md](dss_de
 |---|---|---|---|---|
 | `dw.dim_risk_grade` | dimension (5 dòng) | `grade` A–E | `load.py`, từ `settings.dss` | `grade_rank`, `min_rate` (tính cận dưới), `max_rate` (NULL với E), `label`, `decision`, `decision_label`, `max_credit_to_income` |
 | `dw.dim_rule` | dimension (6 dòng) | `rule_code` | `load.py`, từ `settings.dss.rules` | `rule_group` (`segment`/`business`), `label`, `sql_condition` (NULL với luật phân khúc), `requires` (mảng cột cần) |
-| `dw.fact_risk_assessment` | fact | `application_id` (FK tới `fact_loan_application`) | `hcdw score` | `pd`, `pd_source` (`oof`/`model`), `score_grade`, `rule_grade` (NULL = không vi phạm), `final_grade`, `grade_source`, `downgraded`, `n_rule_hits`, `segment_key`, `segment_rate`, `decision`, `max_credit_to_income`, `recommended_credit`, `scored_at` |
-| `dw.fact_rule_hit` | fact | (`application_id`, `rule_code`) | `hcdw score` | `rate`, `grade`, `segment_key`, `rate_key` (hai cột cuối chỉ cho `BR-SEG-01`) |
+| `dw.fact_risk_assessment` | fact | `application_id` (FK tới `fact_loan_application`) | `hcdw score`, `hcdw worker` | `pd`, `pd_source` (`oof`/`model`), `score_grade`, `rule_grade` (NULL = không vi phạm), `final_grade`, `grade_source`, `downgraded`, `n_rule_hits`, `segment_key`, `segment_rate`, `decision`, `max_credit_to_income`, `recommended_credit`, `scored_at` |
+| `dw.fact_rule_hit` | fact | (`application_id`, `rule_code`) | `hcdw score`, `hcdw worker` | `rate`, `grade`, `segment_key`, `rate_key` (hai cột cuối chỉ cho `BR-SEG-01`) |
 
 Cột DSS trên dimension của star schema chính:
 - `dw.dim_credit_history` có `credit_history_status` (`No bureau` / `Clean history` / `Current overdue`), có trong khoá `UNIQUE`.
@@ -77,7 +77,7 @@ Cột DSS trên dimension của star schema chính:
 Ràng buộc đáng chú ý:
 - Hạng là một chữ cái, nên so sánh chuỗi `'A' < 'E'` cũng là so mức rủi ro. `CHECK (final_grade >= score_grade)`: hạng cuối không bao giờ tốt hơn hạng điểm.
 - `CHECK (downgraded = (final_grade <> score_grade))` và `CHECK ((rule_grade IS NULL) = (n_rule_hits = 0))`.
-- Sau `hcdw etl`, hai bảng fact DSS **rỗng**; `hcdw score` xoá và ghi lại toàn bộ.
+- Sau `hcdw etl`, hai bảng fact DSS **rỗng**; `hcdw score` xoá và ghi lại toàn bộ. `hcdw worker` chấm ngay khi dựng kho bằng mô hình có sẵn; ở chế độ incremental chỉ thay dòng của hồ sơ bị ảnh hưởng và chép phần còn lại từ kho đang công bố.
 
 | Quyết định | Lý do |
 |---|---|
@@ -92,3 +92,30 @@ Ràng buộc đáng chú ý:
 `mart.v_application_wide` có `credit_history_status` và kết quả chấm điểm qua `LEFT JOIN` (NULL trước khi chấm). Danh sách cột: [etl_mapping.md](etl_mapping.md).
 
 **View KPI** (`src/sql/marts/50_kpi_views.sql`): `mart.kpi_portfolio_summary`, `mart.kpi_grade_distribution`, `mart.kpi_model_auc`, `mart.kpi_default_by_segment`, `mart.kpi_default_by_credit_history`. Định nghĩa và phạm vi (mọi hồ sơ hay chỉ khoản vay lịch sử): [kpi_definitions.md](kpi_definitions.md).
+
+## 8. Bảng meta và cột lineage
+
+### Bảng meta
+
+`meta.build_info` (DDL: `src/sql/ddl/05_meta.sql`) có đúng một dòng, do `pipeline.py` ghi lại ở cuối mỗi lần dựng kho, với cả hai engine:
+
+| Cột | Ý nghĩa |
+|---|---|
+| `engine` | `duckdb` hoặc `spark` |
+| `mode` | `backfill` hoặc `incremental` |
+| `rules` | Bộ quy tắc dữ liệu có hiệu lực (`pipeline.rules`): `v1` hoặc `v2`; engine `spark` luôn là `v2` |
+| `storage` | Nơi staging được dựng (`pipeline.storage`): `warehouse` (engine `duckdb`, ngay trong file kho) hoặc `lake` (data lake Parquet do engine `spark` hoặc `duckdb` ghi, rồi nạp vào kho); engine `spark` luôn là `lake` |
+| `contract_hash` | `contract_hash` trong `src/hcdw/ops.py`: hash của các file SQL, danh mục `sources` và quy tắc dữ liệu (`rules` cùng code `rules.py`). Hai kho cùng hash chạy cùng SQL và cùng quy tắc, dù engine nào dựng (engine `duckdb` với `rules: v2` và engine `spark` cho cùng hash) |
+| `batches` | Các lô landing kho đang giữ, theo thứ tự đến. Dựng từ thư mục nguồn: `['backfill']`. Lần incremental thêm lô mới vào danh sách của kho đang công bố |
+| `built_at` | Thời điểm dựng (trùng `run_at` của báo cáo dựng kho) |
+
+### Cột lineage
+
+Mỗi bảng staging thô (`application`, `bureau`, `bureau_balance`, `previous_application`, `installments_payments`, `pos_cash_balance`, `credit_card_balance`, `application_dates`) kết thúc bằng hai cột:
+
+| Cột | Ý nghĩa |
+|---|---|
+| `_batch_id` | Lô landing mà dòng đến; `backfill` với file đọc từ thư mục nguồn (giống `staging.quarantine` và lake) |
+| `_source` | Tên nguồn trong danh mục `sources` đã giao dòng (ví dụ `application` hay `application_history` cho `staging.application`) |
+
+Hai cột này chỉ nằm ở staging. Tầng `dw` không mang chúng: dimension và fact được dựng từ các cột dữ liệu như trước.

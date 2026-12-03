@@ -1,0 +1,18 @@
+# Read when the app is started from this folder: cd tools/source_simulator && streamlit run app.py
+# Colours of the warehouse web app (frontend/src/index.css, dark theme).
+[theme]
+base = "dark"
+primaryColor = "#3CC4B6"
+backgroundColor = "#10181C"
+secondaryBackgroundColor = "#172227"
+textColor = "#E4ECEC"
+borderColor = "#2A3A40"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+headless = true
+
+[client]
+toolbarMode = "minimal"   # no Deploy button: this is a local test tool

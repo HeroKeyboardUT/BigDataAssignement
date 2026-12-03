@@ -33,6 +33,7 @@ from dss.features import FEATURES
 from dss.train import MODEL_DIR
 from hcdw.api.cube import HIERARCHIES, Cube, CubeQuery
 from hcdw.api.explore import ApplicationsQuery, CohortQuery, Explorer
+from hcdw.api.ingest import make_router
 from hcdw.api.queries import (CREDIT_HISTORY_STATUSES, DIMENSIONS, FILTER_DIMS, GRADE_SCOPES, MEASURES, Filters,
                               Queries, QueryError, Warehouse, make_filters)
 from hcdw.config import GRADES, ROOT, get_settings
@@ -291,11 +292,18 @@ class DssService:
     def __init__(self, wh: Warehouse, q: Queries, model_dir: Path | None = None) -> None:
         self.wh, self.q = wh, q
         self.model_dir = Path(model_dir) if model_dir is not None else MODEL_DIR
-        self._lock = threading.Lock()
+        # Reentrant: a cached read opens the connection, which may reload and call clear_cache.
+        self._lock = threading.RLock()
         self._catalog: list[rules.RuleDef] | None = None
         self._income_cap: tuple[float | None] | None = None
         self._folds: tuple[int, pd.Series] | None = None
         self._sim_inputs: dss_policy.SimInputs | None = None
+        wh.on_reload(self.clear_cache)
+
+    def clear_cache(self) -> None:
+        """Forget what was read from the warehouse (a new one was published). No lock: it runs on the
+        event loop and must not wait for a request computing a cache; each assignment is atomic."""
+        self._catalog = self._income_cap = self._folds = self._sim_inputs = None
 
     # ---- cached inputs (the warehouse is a static snapshot while the API runs) -----------------
     def cursor(self):
@@ -531,9 +539,13 @@ class DssService:
         }
 
 
-def create_app(dw_path: Path | None = None, model_dir: Path | None = None) -> FastAPI:
-    """model_dir: where model.pkl, oof_pd.parquet and metrics.json live (default: models/)."""
-    wh = Warehouse(dw_path)
+def create_app(dw_path: Path | None = None, model_dir: Path | None = None, landing_dir: Path | None = None,
+               ops_dir: Path | None = None, reload_on_publish: bool | None = None) -> FastAPI:
+    """model_dir: where model.pkl, oof_pd.parquet and metrics.json live (default: models/).
+    landing_dir / ops_dir: the ingest door's batches and the worker's run logs (default: settings).
+    reload_on_publish: reopen the warehouse when a new one is published (default: api.reload_on_publish)."""
+    get_settings().profile  # an invalid HCDW_PROFILE fails at start-up, not on every request
+    wh = Warehouse(dw_path, reload_on_publish)
     q = Queries(wh)
     dss = DssService(wh, q, model_dir)
     explorer = Explorer(wh)
@@ -560,6 +572,18 @@ def create_app(dw_path: Path | None = None, model_dir: Path | None = None) -> Fa
     async def _server_error(request: Request, exc: Exception) -> JSONResponse:
         log.exception("unhandled error on %s %s", request.method, request.url.path)
         return JSONResponse({"detail": "Internal server error."}, status_code=500)
+
+    @app.middleware("http")
+    async def _reopen_published_warehouse(request: Request, call_next):
+        if request.url.path.startswith("/api/"):
+            try:
+                wh.check_reload()  # one stat() of the warehouse file; no-op unless reload_on_publish
+            except Exception:  # noqa: BLE001 - a failed reload must not fail the request; retried next time
+                log.exception("reopening the published warehouse failed")
+        return await call_next(request)
+
+    # ingest door + pipeline monitoring (no warehouse needed)
+    app.include_router(make_router(landing_dir, ops_dir))
 
     # ---- metadata -----------------------------------------------------------------------------
     @app.get("/api/health")

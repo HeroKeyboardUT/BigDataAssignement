@@ -1,0 +1,11 @@
+scale,variant,engine,rules,storage,applications,runs_ok,status,peak_rss_mb,t_clean,t_contract,t_lake,t_lake_bronze,t_lake_gold,t_lake_silver,t_load,t_quality,wall_sec,t_lake_spark_start
+25pct,duckdb-v2-lake,duckdb,v2,lake,88977,3,ok,2293,0.56,1.56,8.2,3.19,0.39,4.59,1.33,0.09,12.24,
+25pct,spark-v2-lake,spark,v2,lake,88977,3,ok,5022,0.59,1.7,65.02,16.71,11.1,30.31,1.35,0.09,70.1,6.58
+50pct,duckdb-v2-lake,duckdb,v2,lake,178166,3,ok,3931,0.7,1.99,14.08,4.96,0.63,8.45,2.72,0.13,20.21,
+50pct,spark-v2-lake,spark,v2,lake,178166,3,ok,6103,0.72,2.17,89.79,23.31,16.87,42.71,2.87,0.12,97.11,6.64
+100pct,duckdb-v2-lake,duckdb,v2,lake,356255,3,ok,6913,1.16,3.46,25.27,8.13,1.07,16.05,5.07,0.18,36.03,
+100pct,spark-v2-lake,spark,v2,lake,356255,3,ok,9006,1.13,3.3,145.51,38.68,30.58,69.26,5.65,0.18,157.24,6.63
+2x,duckdb-v2-lake,duckdb,v2,lake,712510,3,ok,10822,2.12,6.21,49.96,14.4,1.95,33.65,10.01,0.32,69.62,
+2x,spark-v2-lake,spark,v2,lake,712510,3,ok,9201,2.13,6.43,267.58,68.44,69.6,124.08,9.89,0.32,287.83,6.6
+4x,duckdb-v2-lake,duckdb,v2,lake,1425020,3,ok,13838,4.31,11.53,103.75,26.76,4.0,72.87,20.37,0.54,142.11,
+4x,spark-v2-lake,spark,v2,lake,1425020,3,ok,9342,4.31,13.25,466.55,127.3,106.24,225.33,19.29,0.54,506.45,6.7

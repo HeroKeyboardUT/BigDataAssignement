@@ -277,6 +277,8 @@ class Explorer:
         self.wh = wh
         self.fields = lru_cache(maxsize=1)(self.fields)
         self._book = lru_cache(maxsize=1)(self._book)
+        wh.on_reload(self.fields.cache_clear)
+        wh.on_reload(self._book.cache_clear)
 
     # ---- GET /api/explore/fields ----------------------------------------------------------------------
     def fields(self) -> dict:

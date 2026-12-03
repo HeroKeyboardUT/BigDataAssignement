@@ -15,6 +15,8 @@ const GradePolicy = lazy(() => import("./pages/GradePolicy"));
 const Playground = lazy(() => import("./pages/Playground"));
 const Explorer = lazy(() => import("./pages/Explorer"));
 const Analytics = lazy(() => import("./pages/Analytics"));
+// Pipeline polls the ingest door and the worker; only opened when watching data come in.
+const Pipeline = lazy(() => import("./pages/Pipeline"));
 
 function Splash({ error }: { error?: string }) {
   return (
@@ -74,6 +76,7 @@ export default function App() {
                   <Route path="/playground" element={<Playground />} />
                   <Route path="/grades" element={<GradePolicy />} />
                   <Route path="/architecture" element={<Architecture />} />
+                  <Route path="/pipeline" element={<Pipeline />} />
                   {/* Old addresses keep working. */}
                   <Route path="/segments" element={<SegmentsRedirect />} />
                   <Route path="/portfolio" element={<Navigate to="/" replace />} />

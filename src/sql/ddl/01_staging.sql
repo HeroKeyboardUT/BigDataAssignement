@@ -1,8 +1,13 @@
 -- Staging tables: one per Kaggle CSV, only the columns the warehouse uses.
--- extract.py fills each table by matching column names (case-insensitive) against the CSV header,
--- TRY_CAST-ing every value to the type below; a column missing from the CSV is loaded as NULL
--- (e.g. TARGET in application_test.csv).
+-- extract.py fills each table by matching column names (case-insensitive) against the CSV header and
+-- casting every value to the type below (pipeline.rules v1: TRY_CAST; v2: the casts of src/hcdw/rules.py);
+-- a column missing from the CSV is loaded as NULL (e.g. TARGET in application_test.csv).
 -- Need another source column? Add it here and in the transform that uses it.
+--
+-- Lineage: every table of a source file ends with _batch_id (the landing batch the row came in; 'backfill'
+-- for files read from a source folder, as in staging.quarantine and the spark lake) and _source (the source
+-- in the catalog, configs/settings.yaml). Both engines and both rule sets fill them; hcdw.contract.columns()
+-- leaves them out, so they are never read from a file nor taken for data.
 
 CREATE OR REPLACE TABLE staging.application (
     sk_id_curr                  BIGINT,
@@ -45,7 +50,9 @@ CREATE OR REPLACE TABLE staging.application (
     ext_source_2                DOUBLE,
     ext_source_3                DOUBLE,
     days_last_phone_change      DOUBLE,
-    amt_req_credit_bureau_year  DOUBLE
+    amt_req_credit_bureau_year  DOUBLE,
+    _batch_id   VARCHAR,   -- lineage (see the top of this file)
+    _source     VARCHAR
 );
 
 CREATE OR REPLACE TABLE staging.bureau (
@@ -65,13 +72,17 @@ CREATE OR REPLACE TABLE staging.bureau (
     amt_credit_sum_overdue  DOUBLE,
     credit_type             VARCHAR,
     days_credit_update      INTEGER,
-    amt_annuity             DOUBLE
+    amt_annuity             DOUBLE,
+    _batch_id   VARCHAR,   -- lineage (see the top of this file)
+    _source     VARCHAR
 );
 
 CREATE OR REPLACE TABLE staging.bureau_balance (
     sk_id_bureau    BIGINT,
     months_balance  INTEGER,
-    status          VARCHAR   -- C closed, X unknown, 0 no DPD, 1..5 DPD buckets of 30 days
+    status          VARCHAR,  -- C closed, X unknown, 0 no DPD, 1..5 DPD buckets of 30 days
+    _batch_id   VARCHAR,   -- lineage (see the top of this file)
+    _source     VARCHAR
 );
 
 CREATE OR REPLACE TABLE staging.previous_application (
@@ -87,7 +98,9 @@ CREATE OR REPLACE TABLE staging.previous_application (
     name_client_type      VARCHAR,
     name_portfolio        VARCHAR,
     name_yield_group      VARCHAR,
-    cnt_payment           DOUBLE
+    cnt_payment           DOUBLE,
+    _batch_id   VARCHAR,   -- lineage (see the top of this file)
+    _source     VARCHAR
 );
 
 CREATE OR REPLACE TABLE staging.installments_payments (
@@ -98,7 +111,9 @@ CREATE OR REPLACE TABLE staging.installments_payments (
     days_instalment         DOUBLE,
     days_entry_payment      DOUBLE,
     amt_instalment          DOUBLE,
-    amt_payment             DOUBLE
+    amt_payment             DOUBLE,
+    _batch_id   VARCHAR,   -- lineage (see the top of this file)
+    _source     VARCHAR
 );
 
 CREATE OR REPLACE TABLE staging.pos_cash_balance (
@@ -109,7 +124,9 @@ CREATE OR REPLACE TABLE staging.pos_cash_balance (
     cnt_instalment_future  DOUBLE,
     name_contract_status   VARCHAR,
     sk_dpd                 INTEGER,
-    sk_dpd_def             INTEGER
+    sk_dpd_def             INTEGER,
+    _batch_id   VARCHAR,   -- lineage (see the top of this file)
+    _source     VARCHAR
 );
 
 CREATE OR REPLACE TABLE staging.credit_card_balance (
@@ -122,7 +139,9 @@ CREATE OR REPLACE TABLE staging.credit_card_balance (
     amt_payment_total_current  DOUBLE,
     amt_inst_min_regularity    DOUBLE,
     sk_dpd                     INTEGER,
-    sk_dpd_def                 INTEGER
+    sk_dpd_def                 INTEGER,
+    _batch_id   VARCHAR,   -- lineage (see the top of this file)
+    _source     VARCHAR
 );
 
 -- Optional source (application_dates.csv): calendar date of each application and, for loans with a
@@ -131,5 +150,19 @@ CREATE OR REPLACE TABLE staging.credit_card_balance (
 CREATE OR REPLACE TABLE staging.application_dates (
     sk_id_curr        BIGINT,
     application_date  VARCHAR,   -- ISO date
-    outcome_date      VARCHAR    -- ISO date; empty for applications without a known result
+    outcome_date      VARCHAR,   -- ISO date; empty for applications without a known result
+    _batch_id   VARCHAR,   -- lineage (see the top of this file)
+    _source     VARCHAR
+);
+
+-- Rows the shared data rules (pipeline.rules: v2, src/hcdw/rules.py) refused, one schema for every table.
+-- Empty with rules v1, which never quarantines.
+CREATE OR REPLACE TABLE staging.quarantine (
+    _table        VARCHAR,   -- staging table the row was delivered for
+    _reason       VARCHAR,   -- missing_key | target_not_allowed | target_required | duplicate_application_id
+                             -- | duplicate_row | duplicate_bureau_id
+    _batch_id     VARCHAR,   -- landing batch (backfill: files from a source folder)
+    _source       VARCHAR,   -- source in the catalog (configs/settings.yaml)
+    _source_file  VARCHAR,   -- file name as delivered
+    _row          VARCHAR    -- the delivered values of the staging columns, as JSON text
 );

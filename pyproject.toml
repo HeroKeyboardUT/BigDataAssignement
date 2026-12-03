@@ -19,9 +19,12 @@ dependencies = [
 
 [project.optional-dependencies]
 etl = ["kaggle>=1.6", "six"]  # kaggle 2.x imports six without declaring it
-api = ["fastapi>=0.115", "uvicorn[standard]>=0.30"]
+api = ["fastapi>=0.115", "uvicorn[standard]>=0.30", "python-multipart>=0.0.18"]  # multipart: POST /api/ingest uploads
 ml = ["scikit-learn>=1.4", "lightgbm>=4.3", "shap>=0.45", "joblib>=1.3"]
 dev = ["pytest>=8", "httpx>=0.27"]
+spark = ["pyspark>=3.5.3,<3.6"]  # engine v2; needs Java 17 (JAVA_HOME or Homebrew openjdk@17)
+# Source Simulator (tools/source_simulator): a separate app that only calls the public API
+simulator = ["streamlit>=1.40", "httpx>=0.27"]
 
 [project.scripts]
 hcdw = "hcdw.cli:app"

@@ -239,3 +239,110 @@ def make_fixture(out_dir: Path, n_customers: int = 300, test_share: float = 0.2,
                                date.fromisoformat(s.anchor_date))
         counts["application_dates"] = len(train) + len(test)
     return counts
+
+
+# Ids of the rows a dirty batch adds: far above every id make_fixture writes.
+DIRTY_ID_START = 9_000_001
+DIRTY_BUREAU_ID_START = 9_500_001
+DIRTY_PREV_ID_START = 9_600_001
+
+
+def make_dirty_batch(out_dir: Path, seed: int = 13, base_dir: Path | None = None) -> list[tuple[str, Path]]:
+    """A second delivery, after the clean fixture in base_dir, that holds every kind of dirty row the
+    engines must agree on. Returns [(source, file)] ready for hcdw.landing.land.
+
+    The rows are synthetic: fresh make_fixture rows (seed `seed`) moved to new ids, plus a few rows of
+    base_dir repeated on purpose. Every file is CSV, so both engines receive the same text. Cases:
+
+    application (new applications, TARGET not allowed)
+      A  accepted, with text numbers: CNT_CHILDREN '3000000000' (out of INTEGER range: NULL),
+         HOUR_APPR_PROCESS_START '0x1F' (hexadecimal), AMT_GOODS_PRICE '1_000' (digit separator)
+      B  two plain accepted applications
+      C  missing key: SK_ID_CURR empty
+      D  NaN as key: SK_ID_CURR 'NaN'
+      E  TARGET on a new application (TARGET = 1)
+      F  repeated application: SK_ID_CURR of a base application_test row, other AMT_CREDIT
+    application_history (historical loans, TARGET required)
+      G  historical loan without TARGET (the only row: an accepted historical loan would change the
+         training set, and the model trained on the clean fixture then refuses to score)
+    application_dates
+      dates of A (ISO, padded with spaces: ' 2017-06-25 ') and B (ISO); a row keyed 'NaN' for D;
+      F's dates row repeated from base_dir. C, E and G have no dates row: a dates row of a refused
+      application would be an orphan and fail the quality gate on its own.
+    bureau
+      one accepted credit of A; a credit with SK_ID_BUREAU empty (missing key); a base credit's
+      SK_ID_BUREAU again with other content (moved to applicant A, other AMT_CREDIT_SUM): refused as
+      duplicate_bureau_id by the shared rules, the first delivery stands (ruling R4).
+    installments_payments
+      a base row delivered again unchanged, and a new row of A delivered twice in this batch.
+
+    Dates are inside the synthetic window (before the snapshot date): a date after it fails the quality
+    gate in every engine and would hide every other case. So does a date that is not ISO (such as
+    '2018/01/05'): the shared rules read it as missing, and a dates row without its date fails the gate;
+    the cast itself is covered by tests/test_shared_rules.py.
+    """
+    import tempfile
+
+    from hcdw.config import get_settings
+    from hcdw.synth import synth_dates
+
+    if base_dir is None:
+        raise ValueError("make_dirty_batch needs base_dir: the clean fixture the batch follows")
+    out_dir, base_dir = Path(out_dir), Path(base_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    def read(folder: Path, stem: str) -> pd.DataFrame:  # as text: repeated rows stay byte-identical
+        return pd.read_csv(folder / f"{stem}.csv", dtype=str, keep_default_na=False)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        make_fixture(Path(tmp), n_customers=40, test_share=0.5, seed=seed, with_dates=False)
+        gen = {s: read(Path(tmp), s) for s in ("application_test", "application_train", "bureau",
+                                               "installments_payments")}
+    base = {s: read(base_dir, s) for s in ("application_test", "application_dates", "bureau",
+                                           "installments_payments")}
+    if len(gen["application_test"]) < 7 or gen["application_train"].empty:
+        raise ValueError(f"seed {seed} gives too few generated applications; use another seed")
+
+    ids = iter(range(DIRTY_ID_START, DIRTY_ID_START + 100))
+    a_id, b1_id, b2_id, e_id, g_id = (str(next(ids)) for _ in range(5))
+    f_id = base["application_test"]["SK_ID_CURR"].iloc[0]
+
+    app = gen["application_test"].head(7).copy()
+    app.insert(1, "TARGET", "")
+    app["SK_ID_CURR"] = [a_id, b1_id, b2_id, "", "NaN", e_id, f_id]
+    app.loc[0, ["CNT_CHILDREN", "HOUR_APPR_PROCESS_START", "AMT_GOODS_PRICE"]] = ["3000000000", "0x1F", "1_000"]
+    app.loc[5, "TARGET"] = "1"
+    app.loc[6, "AMT_CREDIT"] = "123456.0"
+
+    hist = gen["application_train"].head(1).assign(SK_ID_CURR=g_id, TARGET="")
+
+    s = get_settings()
+    dates = synth_dates(pd.DataFrame({"SK_ID_CURR": [], "TARGET": []}),
+                        pd.DataFrame({"SK_ID_CURR": [int(a_id), int(b1_id), int(b2_id)]}),
+                        s.synthetic_dates, date.fromisoformat(s.anchor_date))
+    dates = dates.astype(str).replace({"None": ""})
+    a_row = dates["SK_ID_CURR"] == a_id
+    dates.loc[a_row, "APPLICATION_DATE"] = " " + dates.loc[a_row, "APPLICATION_DATE"] + " "
+    nan_row = dates[dates["SK_ID_CURR"] == b1_id].assign(SK_ID_CURR="NaN")
+    f_dates = base["application_dates"][base["application_dates"]["SK_ID_CURR"] == f_id]
+    dates = pd.concat([dates, nan_row, f_dates], ignore_index=True)
+
+    bureau = gen["bureau"].head(2).copy()
+    bureau["SK_ID_CURR"] = [a_id, f_id]
+    bureau["SK_ID_BUREAU"] = [str(DIRTY_BUREAU_ID_START), ""]
+    again = base["bureau"].head(1).copy()
+    again["SK_ID_CURR"] = a_id
+    again["AMT_CREDIT_SUM"] = "777777.77"
+    bureau = pd.concat([bureau, again], ignore_index=True)
+
+    new_inst = gen["installments_payments"].head(1).assign(SK_ID_CURR=a_id, SK_ID_PREV=str(DIRTY_PREV_ID_START))
+    inst = pd.concat([base["installments_payments"].head(1), new_inst, new_inst], ignore_index=True)
+
+    files = {"application": app, "application_history": hist, "application_dates": dates,
+             "bureau": bureau, "installments_payments": inst}
+    out = []
+    for source, df in files.items():
+        path = out_dir / f"{source}.csv"
+        df.to_csv(path, index=False, lineterminator="\n")
+        out.append((source, path))
+    return out

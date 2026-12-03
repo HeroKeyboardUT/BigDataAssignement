@@ -11,7 +11,7 @@
 
   Các view KPI trong `src/sql/marts/50_kpi_views.sql` (`kpi_portfolio_summary`, `kpi_grade_distribution`) theo đúng quy ước này, và `GET /api/kpis/summary` đọc thẳng `mart.kpi_portfolio_summary`, nên web và view luôn cùng số. Hai view `kpi_default_by_segment`, `kpi_default_by_credit_history` chỉ chứa chỉ số theo kết quả nên chỉ tính trên khoản vay lịch sử.
 - Các cột về DSS (`pd`, `score_grade`, `rule_grade`, `final_grade`, `downgraded`, `decision`, `recommended_credit`) lấy từ `dw.fact_risk_assessment` qua `LEFT JOIN` trong `mart.v_application_wide`.
-- **Sau `hcdw etl`, bảng `fact_risk_assessment` rỗng.** Khi đó các KPI cần PD, hạng hoặc quyết định trả về NULL (tỷ lệ, tổng) hoặc 0 (số đếm), không báo lỗi. Chúng có giá trị sau khi chạy `hcdw score` (hoặc `hcdw etl --score`). Cột "Cần `hcdw score`" bên dưới ghi rõ KPI nào thuộc loại này.
+- **Sau `hcdw etl`, bảng `fact_risk_assessment` rỗng.** Khi đó các KPI cần PD, hạng hoặc quyết định trả về NULL (tỷ lệ, tổng) hoặc 0 (số đếm), không báo lỗi. Chúng có giá trị sau khi chạy `hcdw score` (hoặc `hcdw etl --score`); kho do `hcdw worker` công bố đã được chấm sẵn nếu có mô hình trong `models/`. Cột "Cần `hcdw score`" bên dưới ghi rõ KPI nào thuộc loại này.
 - Ngưỡng hạng, tập hạng kích hoạt luật, ngưỡng phân khúc nhỏ và chính sách theo hạng đọc từ `configs/settings.yaml` (mục `dss`), không viết cứng trong SQL.
 
 **KPI chính** (5 KPI):

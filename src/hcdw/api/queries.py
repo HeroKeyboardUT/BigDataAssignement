@@ -11,6 +11,7 @@ Rules that keep this safe and fast:
 from __future__ import annotations
 
 import json
+import logging
 import math
 from decimal import Decimal
 import threading
@@ -22,6 +23,9 @@ import pandas as pd
 
 from hcdw.config import GRADES, SQL_DIR, get_settings
 from hcdw.db import get_conn
+from hcdw.ops import file_stamp
+
+log = logging.getLogger(__name__)
 
 WIDE_VIEW = "mart.v_application_wide"
 NO_RULE_HIT = "No rule hit"
@@ -145,17 +149,62 @@ def where(filters: Filters, extra: str | None = None) -> tuple[str, tuple]:
 
 
 class Warehouse:
-    """Lazily opened read-only connection to the warehouse."""
+    """Lazily opened read-only connection to the warehouse.
 
-    def __init__(self, dw_path: Path | None = None) -> None:
+    reload_on_publish (default: api.reload_on_publish): when a new local warehouse file has been
+    published (the pipeline swaps the file), the next query reopens it and every registered
+    on_reload callback drops its cache. Off, the API serves the file it opened until restarted."""
+
+    def __init__(self, dw_path: Path | None = None, reload_on_publish: bool | None = None) -> None:
         self.dw_path = dw_path
+        self.reload_on_publish = reload_on_publish
         self._con: duckdb.DuckDBPyConnection | None = None
+        self._stamp: list[int] | None = None
+        self._listeners: list = []
         self._lock = threading.Lock()
 
+    def on_reload(self, callback) -> None:
+        """Call `callback()` whenever a newly published warehouse is opened."""
+        self._listeners.append(callback)
+
+    def _local_path(self) -> Path | None:
+        s = get_settings()
+        if self.dw_path is not None:
+            return Path(self.dw_path)
+        return s.dw_path if s.dw_target == "local" else None
+
+    def _file_stamp(self) -> list[int] | None:
+        path = self._local_path()
+        return file_stamp(path) if path is not None else None
+
+    def check_reload(self) -> bool:
+        """Reopen the warehouse if a new file was published since it was opened (when reload_on_publish);
+        called before every API request, as cached answers never reach connection()."""
+        reload = self.reload_on_publish if self.reload_on_publish is not None else get_settings().reload_on_publish
+        if not reload:
+            return False
+        with self._lock:
+            if self._con is None:
+                return False
+            stamp = self._file_stamp()
+            if stamp is None or stamp == self._stamp:
+                return False
+            try:
+                self._con.close()
+            except duckdb.Error:  # a query is running on it: reopen on a later request instead
+                return False
+            log.info("a new warehouse was published: reopened %s", self._local_path())
+            self._con = None
+        for callback in self._listeners:
+            callback()
+        return True
+
     def connection(self) -> duckdb.DuckDBPyConnection:
+        self.check_reload()
         with self._lock:
             if self._con is None:
                 s = get_settings()
+                self._stamp = self._file_stamp()
                 if self.dw_path is not None:
                     self._con = get_conn("local", read_only=True, path=self.dw_path)
                 else:
@@ -163,17 +212,26 @@ class Warehouse:
             return self._con
 
     def df(self, sql: str, params: tuple = ()) -> pd.DataFrame:
-        return self.connection().cursor().execute(sql, list(params)).df()
+        return self._retry(lambda: self.connection().cursor().execute(sql, list(params)).df())
 
     def dicts(self, sql: str, params: tuple = ()) -> list[dict]:
         """Rows as dicts of native Python values, at full float precision (no JSON round trip)."""
-        cur = self.connection().cursor()
+        def run():
+            cur = self.connection().cursor()
+            try:
+                cur.execute(sql, list(params))
+                names = [d[0] for d in cur.description]
+                return [dict(zip(names, r)) for r in cur.fetchall()]
+            finally:
+                cur.close()
+        return self._retry(run)
+
+    def _retry(self, fn):
+        """Run fn; once more if the connection was closed under it by a reload (reload_on_publish)."""
         try:
-            cur.execute(sql, list(params))
-            names = [d[0] for d in cur.description]
-            return [dict(zip(names, r)) for r in cur.fetchall()]
-        finally:
-            cur.close()
+            return fn()
+        except duckdb.ConnectionException:
+            return fn()
 
     def close(self) -> None:
         with self._lock:
@@ -195,14 +253,21 @@ def row(df: pd.DataFrame) -> dict:
 class Queries:
     """All dashboard queries, memoised per (filters, args)."""
 
+    CACHED = ("members", "kpis", "by_dimension", "cross", "score_curve", "dti_by_outcome",
+              "hierarchy", "bureau_kpis", "bureau_trend", "bureau_by_type", "pivot", "run_olap",
+              "warehouse_info", "n_scored", "last_scored_at", "grades", "kpi_summary",
+              "pd_distribution", "rule_list")
+
     def __init__(self, wh: Warehouse) -> None:
         self.wh = wh
         # lru_cache on bound methods would pin `self`; wrap per instance instead.
-        for name in ("members", "kpis", "by_dimension", "cross", "score_curve", "dti_by_outcome",
-                     "hierarchy", "bureau_kpis", "bureau_trend", "bureau_by_type", "pivot", "run_olap",
-                     "warehouse_info", "n_scored", "last_scored_at", "grades", "kpi_summary",
-                     "pd_distribution", "rule_list"):
+        for name in self.CACHED:
             setattr(self, name, lru_cache(maxsize=512)(getattr(self, name)))
+        wh.on_reload(self.clear_cache)
+
+    def clear_cache(self) -> None:
+        for name in self.CACHED:
+            getattr(self, name).cache_clear()
 
     # ---- metadata -----------------------------------------------------------------------------
     def members(self, dim: str) -> list[str]:

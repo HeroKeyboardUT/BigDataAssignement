@@ -7,6 +7,64 @@ paths:
   dw_path: data/warehouse/hc.duckdb
   dq_report: data/warehouse/dq_report.json
   synthetic_dir: data/synthetic     # simulated source system (`hcdw synth-dates` writes here)
+  sources_dir: data/sources         # simulated multi-format source systems (`hcdw make-sources` writes here)
+  lake_dir: data/lake               # pipeline.storage lake: bronze / silver / quarantine / gold Parquet
+  bench_dir: data/bench             # `hcdw bench`: generated inputs and results
+  landing_dir: data/landing         # batches received by POST /api/ingest or `hcdw ingest`, one folder each
+  ops_dir: data/ops                 # run logs (runs/<run_id>.json), worker heartbeat, pipeline lock
+
+# Which engine builds the staging contract (raw application/bureau/dates + the 8 aggregate tables).
+# Everything after the contract (clean, load, DSS, API, web) is the same for both engines.
+pipeline:
+  engine: duckdb                    # duckdb (default) | spark; `hcdw etl --engine` overrides per run
+  mode: backfill                    # worker: backfill (default, rebuild from every batch) | incremental (only the new batch)
+  rules: v1                         # engine duckdb: v1 (default: TRY_CAST, a batch passes or fails the quality gate as a
+                                    # whole) | v2 (the shared rules of src/hcdw/rules.py: strict casts, bad rows quarantined);
+                                    # engine spark always runs v2
+  storage: warehouse                # engine duckdb: warehouse (default: staging built inside the warehouse file) | lake
+                                    # (the bronze/silver/quarantine/gold Parquet lake, paths.lake_dir, needs rules v2);
+                                    # engine spark always builds in the lake; `hcdw etl --storage` overrides per run
+# Presets (HCDW_PROFILE or --profile): v2 = engine spark, mode incremental, rules v2, storage lake,
+# api.reload_on_publish true, cleaning.income_cap_basis train. An explicit HCDW_ENGINE / HCDW_MODE / HCDW_RULES /
+# HCDW_STORAGE / HCDW_RELOAD_ON_PUBLISH still wins.
+
+# The ingest door and the worker. A batch is received into landing_dir, then `hcdw worker` builds the
+# warehouse from every published batch plus that one, scores it with the model in models/ and publishes
+# it if every data-quality check passes; otherwise the batch is rejected and the live warehouse kept.
+ingest:
+  max_upload_mb: 4096               # POST /api/ingest refuses larger requests (413)
+worker:
+  poll_seconds: 5                   # how often `hcdw worker` looks for received batches
+  sample_rows: 5                    # rows shown per table in a run log (delivered, warehouse, assessment)
+
+api:
+  reload_on_publish: false          # true: the API reopens the warehouse (and drops its caches) when a new one is published
+
+spark:
+  master: "local[*]"
+  driver_memory: 8g                 # local mode: the driver JVM does all the work
+  shuffle_partitions: 32
+  # Spark 3.5 needs Java 17; JAVA_HOME wins, then the first of these that exists.
+  java_home_candidates:
+    - /opt/homebrew/opt/openjdk@17
+    - /usr/local/opt/openjdk@17
+    - /usr/lib/jvm/java-17-openjdk-amd64
+
+# Source systems. `table`: staging table it feeds; `from`: Kaggle file it is simulated from by
+# `hcdw make-sources`; `format`: what that system delivers (csv | jsonl | parquet); `keys`: columns a
+# row cannot do without; `is_train`: applications from this source are historical loans with a known
+# outcome (TARGET required) or new applications (TARGET not allowed). Both engines read any supported
+# file by its extension, so a source may switch format without code changes.
+sources:
+  application:           {table: application, from: application_test, format: jsonl, keys: [sk_id_curr], is_train: false}
+  application_history:   {table: application, from: application_train, format: parquet, keys: [sk_id_curr], is_train: true}
+  application_dates:     {table: application_dates, from: application_dates, format: csv, keys: [sk_id_curr]}
+  bureau:                {table: bureau, from: bureau, format: csv, keys: [sk_id_curr, sk_id_bureau]}
+  bureau_balance:        {table: bureau_balance, from: bureau_balance, format: csv, keys: [sk_id_bureau]}
+  previous_application:  {table: previous_application, from: previous_application, format: parquet, keys: [sk_id_curr, sk_id_prev]}
+  installments_payments: {table: installments_payments, from: installments_payments, format: parquet, keys: [sk_id_curr, sk_id_prev]}
+  pos_cash_balance:      {table: pos_cash_balance, from: POS_CASH_balance, format: parquet, keys: [sk_id_curr, sk_id_prev]}
+  credit_card_balance:   {table: credit_card_balance, from: credit_card_balance, format: parquet, keys: [sk_id_curr, sk_id_prev]}
 
 kaggle:
   competition: home-credit-default-risk
@@ -22,6 +80,9 @@ time:
 cleaning:
   days_employed_sentinel: 365243
   income_outlier_quantile: 0.999   # incomes above this quantile are flagged and capped for ratios
+  # Applications the quantile is taken over: all (default) or train (historical loans only). With `all` every
+  # new batch moves the cap, so an incremental run grades every application again; with `train` it stays put.
+  income_cap_basis: all
 
 buckets:
   # Left-closed intervals: [edge_i, edge_{i+1})

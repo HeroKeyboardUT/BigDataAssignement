@@ -14,6 +14,17 @@ Mô tả đầy đủ từng cột nằm trong `HomeCredit_columns_description.c
 | credit_card_balance.csv | 1 tháng của 1 thẻ tín dụng | SK_ID_PREV, MONTHS_BALANCE | 3.840.312 | agg_cc |
 | application_dates.csv (**mô phỏng**, tuỳ chọn) | 1 hồ sơ vay | SK_ID_CURR | 356.255 | fact_loan_application.application_date_key, outcome_date_key |
 
+Tên nguồn trong danh mục `sources` (`configs/settings.yaml`), dùng khi gửi lô qua `POST /api/ingest` và trong `data/sources/`, cùng định dạng mô phỏng của `hcdw make-sources` (cùng các dòng Kaggle, chỉ khác định dạng; xem [engines.md](engines.md)):
+
+| File Kaggle | Tên nguồn | Định dạng mô phỏng |
+|---|---|---|
+| application_train.csv | `application_history` | Parquet |
+| application_test.csv | `application` | JSON Lines |
+| bureau.csv, bureau_balance.csv | `bureau`, `bureau_balance` | CSV |
+| previous_application.csv, installments_payments.csv, credit_card_balance.csv | cùng tên | Parquet |
+| POS_CASH_balance.csv | `pos_cash_balance` | Parquet |
+| application_dates.csv | `application_dates` | CSV |
+
 Số dòng của 8 file Kaggle lấy theo trang dữ liệu của Kaggle; `application_dates.csv` không có trên Kaggle, do `hcdw synth-dates` sinh với một dòng mỗi hồ sơ (train + test). Đối chiếu lại bằng `extracted_rows` trong `dq_report.json`.
 
 ## Nguồn mô phỏng: `application_dates.csv`
@@ -44,7 +55,7 @@ Số dòng của 8 file Kaggle lấy theo trang dữ liệu của Kaggle; `appli
 
 ## Cột và bảng DSS trong kho
 
-Các đối tượng dưới đây không đến từ Kaggle: chúng được suy ra trong ETL hoặc do `hcdw score` ghi. Thiết kế: [dss_design.md](dss_design.md) §5.
+Các đối tượng dưới đây không đến từ Kaggle: chúng được suy ra trong ETL hoặc do `hcdw score` hoặc `hcdw worker` ghi. Thiết kế: [dss_design.md](dss_design.md) §5.
 
 **`dw.dim_credit_history.credit_history_status`** (cũng có trong `mart.v_application_wide`)
 

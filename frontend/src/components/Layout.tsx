@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import {
   Boxes, Compass, Database, FileSearch, LayoutDashboard, Menu, Moon, Network, Scale, SlidersHorizontal,
-  Sun, X,
+  Sun, Workflow, X,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
@@ -9,7 +9,7 @@ import { compact } from "../lib/format";
 import { useMeta } from "../lib/meta";
 import { useTheme } from "../lib/theme";
 
-type Group = "analytics" | "decision" | "hidden";
+type Group = "analytics" | "decision" | "data" | "hidden";
 /** Every routed page (the header needs its label); `hidden` pages are reachable by link, not the menu. */
 export const NAV: { to: string; label: string; icon: typeof LayoutDashboard; group: Group }[] = [
   { to: "/", label: "Overview", icon: LayoutDashboard, group: "analytics" },
@@ -17,6 +17,7 @@ export const NAV: { to: string; label: string; icon: typeof LayoutDashboard; gro
   { to: "/explore", label: "Explorer", icon: Compass, group: "analytics" },
   { to: "/applications-details", label: "Application details", icon: FileSearch, group: "decision" },
   { to: "/playground", label: "Playground", icon: SlidersHorizontal, group: "decision" },
+  { to: "/pipeline", label: "Pipeline", icon: Workflow, group: "data" },
   { to: "/grades", label: "Grades & model", icon: Scale, group: "hidden" },
   { to: "/architecture", label: "Architecture", icon: Network, group: "hidden" },
 ];

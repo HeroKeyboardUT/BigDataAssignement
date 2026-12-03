@@ -133,11 +133,11 @@ Ví dụ với hồ sơ `100690`:
 
 ```mermaid
 flowchart TD
-  subgraph OFF["Offline: mỗi lần chạy ETL"]
+  subgraph OFF["Offline: mỗi lần dựng kho (hcdw etl hoặc hcdw worker)"]
     E1["ETL nạp kho"] --> E2["segment_risk: tỷ lệ và hạng 225 phân khúc (train)"]
     E1 --> E3["rule_stats: tỷ lệ và hạng mỗi luật (train)"]
   end
-  subgraph ON["Mỗi hồ sơ: hcdw score hoặc API"]
+  subgraph ON["Mỗi hồ sơ: hcdw score, hcdw worker hoặc API"]
     A["Hồ sơ"] --> S1["Xác định phân khúc"]
     S1 --> S2["Tra hạng phân khúc"]
     S2 --> S3{"Hạng thuộc tập kích hoạt D, E?"}
@@ -486,7 +486,7 @@ Validation khi đọc config (`hcdw.config.validate_dss`, chạy mỗi lần đ�
 | 2 | `load.py` | Nạp `dw.dim_risk_grade` (5 dòng) và `dw.dim_rule` (6 dòng) từ `settings.dss` bằng `executemany` với tham số bind, không nối chuỗi |
 | 3 | `load.py` | Chạy transform 2x, 3x |
 | 4 | `load.py` → `build_marts` | `40_v_application_wide`, **`45_dss_views`**, `50_kpi_views`, render bằng `settings.sql_params` |
-| 5 | `hcdw score` | Ghi `fact_risk_assessment` và `fact_rule_hit`. Sau `hcdw etl`, hai bảng này **rỗng**, và view vẫn chạy được nhờ LEFT JOIN |
+| 5 | `hcdw score` (`score_all`) hoặc `hcdw worker` (`score_applications`) | Ghi `fact_risk_assessment` và `fact_rule_hit`. `score_all` = `score_applications` (chấm mọi hồ sơ, hoặc một nhóm `application_ids`) + kiểm tra chất lượng; worker gọi `score_applications` trong lúc dựng kho, trước cổng chất lượng. Sau `hcdw etl`, hai bảng này **rỗng**, và view vẫn chạy được nhờ LEFT JOIN |
 
 **Render SQL.** `hcdw.db.render_sql` chỉ thay `{{key}}` bằng chuỗi, và báo `KeyError` nếu thiếu key. `Settings.sql_params` trong `config.py` sinh thêm các key dưới đây từ `settings.dss`. Vì `rules` là một danh sách, các key này được **sinh bằng Python**, không viết tay trong file SQL. `dss.rules` cũng dùng chính các chuỗi này (lấy từ `get_settings().sql_params`), nên ETL và lúc chấm điểm luôn dùng cùng một biểu thức.
 
@@ -604,7 +604,8 @@ Dữ liệu nạp vào `dim_risk_grade`:
 - `decision`, `decision_label` và `max_credit_to_income` lấy từ `policy` và `decision_labels`.
 
 **Ghi kết quả của `hcdw score`:**
-- Trong một transaction: `DELETE FROM dw.fact_rule_hit`, rồi `DELETE FROM dw.fact_risk_assessment`, rồi insert lại. Phải xoá theo thứ tự này vì có FK.
+- Hai bước, vì DuckDB kiểm tra khoá ngoại trên chỉ mục đã commit: (1) xoá `dw.fact_rule_hit` và commit; (2) trong một transaction, xoá `dw.fact_risk_assessment` rồi insert lại cả hai bảng. Nếu bước 2 lỗi, kết quả chấm cũ cũng bị xoá: kho thành "chưa chấm" (API trả 503) thay vì giữ kết quả không còn luật vi phạm đi kèm.
+- Khi chấm một nhóm hồ sơ (`score_applications(..., application_ids=...)`, dùng ở chế độ incremental), chỉ các dòng của nhóm đó bị xoá và ghi lại.
 - Nếu file kho đang bị khoá, báo lỗi rõ ràng như `WarehouseLockedError` của pipeline.
 - 4 bảng có trong `DW_TABLES` của `load.py`; `quality.py` kiểm tra PK/FK của cả 4 bảng. Khi hai bảng fact còn rỗng, kiểm tra số dòng tự đạt.
 
@@ -1295,7 +1296,7 @@ Duyệt thêm luôn kéo theo vỡ nợ nhóm duyệt tăng. Trưởng phòng r�
 |---:|---|---|
 | 1 | View KPI | `50_kpi_views.sql` gồm `kpi_portfolio_summary`, `kpi_default_by_segment`, `kpi_grade_distribution`, `kpi_model_auc`, `kpi_default_by_credit_history`. Xem [kpi_definitions.md](kpi_definitions.md) |
 | 2 | Kiểm tra config | `hcdw.config.validate_dss`, chạy mỗi lần đọc `Settings.dss` (ETL, scorer, API). Ngoài các điều kiện ở mục 4: đủ `grade_labels` và `decision_labels`; `age_band.edges` tăng dần, số nhãn khớp; `requires` là danh sách; `sql` không chứa `;` hay `--`; `segment_trigger_grades` thuộc A–E; hạn mức ≥ 0 |
-| 3 | Ngưỡng cắt thu nhập | Không viết cứng. `dss.policy.income_cap` đọc `MAX(amt_credit / credit_to_income)` từ kho lúc chạy (900.000 trên dữ liệu thật); kho rỗng thì không cắt |
+| 3 | Ngưỡng cắt thu nhập | Không viết cứng. `dss.policy.income_cap` đọc `MAX(amt_credit / credit_to_income)` từ kho lúc chạy (900.000 trên dữ liệu thật với `cleaning.income_cap_basis: all`; với `train`, trần tính trên khoản vay lịch sử); kho rỗng thì không cắt |
 | 4 | Nhãn phân khúc khi lùi cấp | `rate_key` lưu `*`; nhãn hiển thị đổi `*` thành `Any`. Ví dụ: "Segment: Currently overdue in bureau \| 25-34 \| Working \| Any" |
 | 5 | Hạng luật NULL trong phân tích | Kho và `/api/grades` giữ NULL (= không vi phạm). Các API phân tích (cube, by/cross/pivot) hiển thị hồ sơ đã chấm mà không vi phạm luật là thành viên `No rule hit`, để nhóm và lọc được. Hồ sơ chưa chấm vẫn NULL |
 | 6 | Kiểm tra đầu vào API | Pydantic strict: cấm khoá lạ, inf/NaN, bool thay số, số gửi dạng chuỗi; chuỗi rỗng tính là thiếu. Biên: số tiền 1–1e9, số đếm ≤ 100, `max_dpd_days` ≤ 100.000, tuổi 18 đến dưới 120, `years_employed` ≤ 80, tỷ lệ 0–1, vùng 1–3, `max_credit_to_income` ≤ 100. What-if: override `null` trả 400, trừ 5 trường được phép trống |

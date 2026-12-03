@@ -1,0 +1,10 @@
+source,file,csv_mb,parquet_mb,csv_read_sec,parquet_read_sec
+application,application_test.csv,25.3,3.7,0.19,0.03
+application_history,application_train.csv,158.4,20.7,0.34,0.1
+application_dates,application_dates.csv,9.4,1.6,0.05,0.01
+bureau,bureau.csv,162.1,28.1,0.21,0.07
+bureau_balance,bureau_balance.csv,358.2,11.4,0.48,0.15
+previous_application,previous_application.csv,386.2,55.9,0.41,0.15
+installments_payments,installments_payments.csv,689.6,249.9,0.67,0.28
+pos_cash_balance,POS_CASH_balance.csv,374.5,89.1,0.48,0.23
+credit_card_balance,credit_card_balance.csv,404.9,97.8,0.56,0.27

@@ -19,6 +19,15 @@ data/warehouse/*
 # Simulated dates are regenerated with `hcdw synth-dates`
 data/synthetic/*
 !data/synthetic/.gitkeep
+# Simulated multi-format sources (`hcdw make-sources`), the spark engine's lake, benchmark inputs
+# (results under data/bench/results are kept for the report)
+data/sources/
+data/lake/
+data/bench/*
+!data/bench/results/
+# Batches received by the ingest door, and the worker's run logs / heartbeat / lock
+data/landing/
+data/ops/
 
 # Models (commit only metrics / feature lists, not binaries)
 models/*.pkl

@@ -16,7 +16,7 @@ def staged():
     con.execute("""INSERT INTO staging.bureau (sk_id_curr, sk_id_bureau, credit_active, credit_day_overdue,
                    amt_credit_sum_overdue, amt_credit_sum_debt, days_credit)
                    VALUES (1, 10, 'Active', 5, 100, 5000, -100), (1, 11, 'Closed', 0, 0, 0, -900)""")
-    con.execute("""INSERT INTO staging.bureau_balance VALUES
+    con.execute("""INSERT INTO staging.bureau_balance (sk_id_bureau, months_balance, status) VALUES
                    (10, 0, '0'), (10, -1, '2'), (10, -2, 'X'), (11, 0, 'C'), (11, -1, '1')""")
     # applicant 2: no bureau, 3 previous apps (2 approved, 1 refused, 1 canceled), pays 100 days late once
     con.execute("""INSERT INTO staging.previous_application (sk_id_prev, sk_id_curr, name_contract_status)

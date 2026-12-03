@@ -1,12 +1,12 @@
 # ETL mapping
 
-Tài liệu này dùng cho Chương 2 (Data Warehouse & ETL Mapping). Số dòng và thời gian chạy thật lấy trong `data/warehouse/dq_report.json` sau khi chạy `hcdw etl --source raw`.
+Tài liệu này dùng cho Chương 2 (Data Warehouse & ETL Mapping). Số dòng và thời gian chạy thật lấy trong `data/warehouse/dq_report.json` sau khi chạy `hcdw etl --source raw`. Mỗi lần `hcdw worker` chạy cũng ghi đè file này; số của từng lần chạy worker nằm ở `data/ops/runs/` ([pipeline.md](pipeline.md)).
 
 ## Các bước
 | Bước | Code | Input → Output |
 |---|---|---|
 | Sinh nguồn mô phỏng (tuỳ chọn, chạy trước ETL) | `hcdw synth-dates` (`src/hcdw/synth.py`) | `data/raw` → `data/synthetic/application_dates.csv` |
-| Extract | `src/hcdw/etl/extract.py` + `ddl/01_staging.sql` | 8 file CSV Kaggle + nguồn tuỳ chọn `application_dates.csv` (**mô phỏng**, ở `data/synthetic/`) → `staging.*` (chỉ lấy cột cần dùng, `TRY_CAST` theo kiểu khai báo) |
+| Extract | `src/hcdw/etl/extract.py` + `ddl/01_staging.sql` | Các nguồn của danh mục `sources` (`configs/settings.yaml`): 8 file Kaggle + nguồn tuỳ chọn `application_dates` (**mô phỏng**, ở `data/synthetic/`). Mỗi nguồn tìm theo tên nguồn rồi theo tên Kaggle, đọc theo đuôi (CSV, JSON Lines, JSON, Parquet); khi worker dựng kho thì đọc các lô trong `data/landing/` → `staging.*` (chỉ lấy cột cần dùng, ép theo kiểu khai báo: `TRY_CAST` với `rules: v1`, quy tắc chung với `v2`; mỗi dòng thêm cột lineage `_batch_id`, `_source`) |
 | Clean | `src/hcdw/etl/clean.py` | `staging.application` → `staging.application_clean` |
 | Aggregate | `transform/10_agg_credit_profile.sql`, `11_application_calendar.sql` | bảng con 1..N dòng → `staging.agg_*` (1 dòng/khách); `staging.application_dates` → `staging.application_calendar` (độ lệch ngày nộp, ngày kết quả so với ngày mốc, 1 dòng/hồ sơ) |
 | Load DSS dims | `ddl/04_dss.sql` + `load.py` (`load_dss_dimensions`) | `configs/settings.yaml` (`dss`) → `dw.dim_risk_grade`, `dw.dim_rule`; tạo rỗng `dw.fact_risk_assessment`, `dw.fact_rule_hit` |
@@ -14,9 +14,11 @@ Tài liệu này dùng cho Chương 2 (Data Warehouse & ETL Mapping). Số dòng
 | Load facts | `transform/3x_*.sql` | staging + dims → `dw.fact_*` |
 | Marts | `marts/*.sql` | dw → `mart.*` views: `40_` view cho web, `45_` `segment_risk` và `rule_stats`, `50_` KPI |
 | Quality | `src/hcdw/etl/quality.py` | dw → `dq_report.json`. 50 kiểm tra chạy ngay trong ETL; lúc này bảng DSS còn rỗng nên các kiểm tra DSS đạt mặc nhiên, và `hcdw score` chạy lại cả bộ sau khi chấm |
-| Publish | `src/hcdw/etl/pipeline.py` | Mọi bước trên ghi vào `hc.duckdb.building`. Chỉ thay `hc.duckdb` khi chạy xong **và** mọi kiểm tra chất lượng đều PASS. Nếu lỗi hoặc có kiểm tra FAIL: xoá file tạm, kho đang dùng giữ nguyên, `dq_report.json` vẫn được ghi (`published: false`) và lệnh trả mã 1 |
+| Publish | `src/hcdw/etl/pipeline.py` | Ghi `meta.build_info` (engine, mode, rules, storage, contract hash, các lô; [star_schema.md](star_schema.md#8-bảng-meta-và-cột-lineage)). Mọi bước trên ghi vào `hc.duckdb.building`. Chỉ thay `hc.duckdb` khi chạy xong **và** mọi kiểm tra chất lượng đều PASS. Nếu lỗi hoặc có kiểm tra FAIL: xoá file tạm, kho đang dùng giữ nguyên, `dq_report.json` vẫn được ghi (`published: false`) và lệnh trả mã 1 |
 | Train (`--score` hoặc `hcdw train`) | `src/dss/train.py` | `mart.v_application_wide` (train) → `models/model.pkl`, `oof_pd.parquet`, `metrics.json` |
-| Score (`--score` hoặc `hcdw score`) | `src/dss/score.py` | kho + model → `dw.fact_risk_assessment`, `dw.fact_rule_hit` (xoá rồi ghi lại), chạy lại kiểm tra chất lượng |
+| Score (`--score` hoặc `hcdw score`) | `src/dss/score.py` | kho + model → `dw.fact_risk_assessment`, `dw.fact_rule_hit` (xoá rồi ghi lại), chạy lại kiểm tra chất lượng. `hcdw worker` chấm ngay trong lúc dựng kho, trước bước Quality, bằng mô hình có sẵn (incremental: chỉ hồ sơ bị ảnh hưởng, kết quả khác chép từ kho đang công bố) |
+
+Bảng trên là engine `duckdb` (mặc định). Engine `spark` dựng cùng staging (8 bảng thô kèm lineage, quarantine, 8 bảng `agg_*` / `application_calendar`) qua data lake bronze → silver → gold, chạy cùng các file `1*.sql` qua `aggregate_queries` (`src/hcdw/etl/aggregate.py`); phép trừ ngày đi vào SQL qua placeholder `{{application_offset_sql}}` / `{{outcome_offset_sql}}`. Chi tiết: [engines.md](engines.md).
 
 ## Quy tắc làm sạch (clean.py)
 | # | Quy tắc | Cột |
@@ -24,7 +26,7 @@ Tài liệu này dùng cho Chương 2 (Data Warehouse & ETL Mapping). Số dòng
 | R1 | `DAYS_EMPLOYED = 365243` là giá trị sentinel (phần lớn là người hưu trí) → NULL, bật cờ `is_employed_anomaly` | DAYS_EMPLOYED |
 | R2 | `XNA` / `Unknown` / rỗng → `'Unknown'` | các cột phân loại |
 | R3 | Giới tính khác M/F → `'Unknown'` | CODE_GENDER |
-| R4 | Thu nhập > quantile 99.9% → bật cờ `is_income_outlier`, dùng thu nhập đã cap khi tính các tỉ lệ | AMT_INCOME_TOTAL |
+| R4 | Thu nhập > quantile 99.9% (`income_outlier_quantile`, tính trên mọi hồ sơ khi `cleaning.income_cap_basis: all`, mặc định, hoặc chỉ trên khoản vay lịch sử khi `train`) → bật cờ `is_income_outlier`, dùng thu nhập đã cap khi tính các tỉ lệ | AMT_INCOME_TOTAL |
 | R5 | `age_years = -DAYS_BIRTH/365.25`, `years_employed = -DAYS_EMPLOYED/365.25` | |
 | R6 | Chia bucket tuổi và thu nhập theo `configs/settings.yaml` | |
 | R7 | `debt_to_income = annuity/income`, `credit_to_income`, `credit_to_goods` | |
@@ -108,7 +110,7 @@ Ngoài ra ràng buộc PK / FK / CHECK / NOT NULL trong DDL chặn dữ liệu s
 
 | Bước | Quy tắc |
 |---|---|
-| Extract | Tìm `application_dates.csv` trong thư mục nguồn, rồi trong thư mục nguồn phụ (`hcdw etl --source raw` thêm `data/synthetic/`). Không có file: ghi log, mọi hồ sơ nằm ở ngày mốc, `outcome_date_key` NULL |
+| Extract | Tìm nguồn `application_dates` (CSV, JSON Lines hoặc Parquet) trong thư mục nguồn, rồi trong thư mục nguồn phụ (`hcdw etl --source raw` thêm `data/synthetic/`). Không có file: ghi log, mọi hồ sơ nằm ở ngày mốc, `outcome_date_key` NULL |
 | `11_application_calendar.sql` | `TRY_CAST` hai cột sang DATE, đổi thành độ lệch ngày so với ngày mốc. Dòng trùng hoặc không đọc được: lấy giá trị đọc được sớm nhất (DQ báo lỗi) |
 | `20_dim_time.sql` | Lịch phủ mọi ngày nộp, ngày kết quả và ngày mở khoản bureau sớm nhất |
 | `30_fact_loan_application.sql` | `application_date_key`, `outcome_date_key` tra theo `dim_time.day_offset` |

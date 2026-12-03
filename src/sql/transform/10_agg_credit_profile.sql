@@ -1,6 +1,8 @@
 -- Multi-row merges: every child table (1..N rows per applicant) is collapsed to one row per
 -- SK_ID_CURR, then combined into staging.agg_credit_profile, which feeds dim_credit_history and
 -- the credit measures on fact_loan_application.
+-- Both engines run this file (the spark engine through hcdw.spark.gold), so it is written in the SQL
+-- DuckDB and Spark SQL share: CAST(x AS type) instead of the DuckDB cast shorthand, no DuckDB-only functions.
 
 -- bureau_balance (monthly status of each bureau credit) -> one row per SK_ID_BUREAU
 -- STATUS: 0 = no DPD, 1..5 = DPD buckets of 30 days, C = closed, X = unknown (C/X -> NULL)
@@ -37,7 +39,7 @@ SELECT
     COUNT(*)                                                        AS cnt_prev_applications,
     COUNT(*) FILTER (WHERE name_contract_status = 'Approved')       AS cnt_prev_approved,
     COUNT(*) FILTER (WHERE name_contract_status = 'Refused')        AS cnt_prev_refused,
-    COUNT(*) FILTER (WHERE name_contract_status = 'Approved')::DOUBLE
+    CAST(COUNT(*) FILTER (WHERE name_contract_status = 'Approved') AS DOUBLE)
         / NULLIF(COUNT(*) FILTER (WHERE name_contract_status IN ('Approved', 'Refused')), 0)
                                                                     AS prev_approval_rate
 FROM staging.previous_application
@@ -49,9 +51,9 @@ SELECT
     sk_id_curr,
     COUNT(*)                                                         AS cnt_installments,
     COUNT(*) FILTER (WHERE days_entry_payment > days_instalment)     AS cnt_late,
-    COUNT(*) FILTER (WHERE days_entry_payment > days_instalment)::DOUBLE / COUNT(*)
+    CAST(COUNT(*) FILTER (WHERE days_entry_payment > days_instalment) AS DOUBLE) / COUNT(*)
                                                                      AS late_payment_ratio,
-    GREATEST(MAX(days_entry_payment - days_instalment), 0)::INTEGER  AS max_late_days,
+    CAST(ROUND(GREATEST(MAX(days_entry_payment - days_instalment), 0)) AS INTEGER) AS max_late_days,
     COUNT(*) FILTER (WHERE amt_payment < amt_instalment)             AS cnt_underpaid
 FROM staging.installments_payments
 GROUP BY sk_id_curr;
@@ -81,14 +83,14 @@ WITH base AS (
         COALESCE(b.sum_active_overdue, 0) > 0
             OR COALESCE(b.max_active_day_overdue, 0) > 0
                                                      AS has_current_overdue,
-        GREATEST(
+        CAST(GREATEST(
             COALESCE(b.max_credit_day_overdue, 0),
             CASE b.max_bb_status WHEN 1 THEN 1 WHEN 2 THEN 31 WHEN 3 THEN 61
                                  WHEN 4 THEN 91 WHEN 5 THEN 121 ELSE 0 END,
             COALESCE(i.max_late_days, 0),
             COALESCE(p.max_pos_dpd, 0),
             COALESCE(c.max_cc_dpd, 0)
-        )::INTEGER                                   AS max_dpd_days,
+        ) AS INTEGER)                                AS max_dpd_days,
         COALESCE(pr.cnt_prev_applications, 0)        AS cnt_prev_applications,
         pr.prev_approval_rate,
         i.late_payment_ratio,

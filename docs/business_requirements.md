@@ -102,7 +102,7 @@ Vì vậy DSS chỉ **đề xuất**, không tự động quyết định. Hồ 
 | Nhận thức (Intelligence) | Phát hiện phân khúc và các yếu tố làm tăng rủi ro | Kho dữ liệu, dashboard, truy vấn OLAP |
 | Thiết kế (Design) | Xây dựng phương án: thang hạng A–E, ngưỡng hạng, các luật, chính sách cho từng hạng | Mô hình dự báo PD, bảng hạng của luật phân khúc, mô phỏng chính sách |
 | Lựa chọn (Choice) | Chọn quyết định cho từng hồ sơ | Hạng cuối của hồ sơ (gộp hạng điểm và hạng luật) và chính sách của hạng đó, kèm lý do |
-| Thực hiện (Implementation) | Áp dụng chính sách, theo dõi kết quả | KPI trên dashboard; chạy lại ETL khi có dữ liệu mới |
+| Thực hiện (Implementation) | Áp dụng chính sách, theo dõi kết quả | KPI trên dashboard; dữ liệu mới vào theo lô qua cửa nạp, worker dựng lại kho, chấm điểm bằng mô hình hiện hành rồi công bố (trang Pipeline) |
 
 ## 4. Giải pháp: xếp hạng, chính sách và giải thích
 
@@ -232,7 +232,7 @@ Hạng cuối: E. Bị hạ từ C xuống E do luật phân khúc.
 | BR-07 | Kiểm tra thang hạng: tỷ lệ vỡ nợ thực tế phải tăng đều từ A đến E, cho cả hạng điểm, hạng luật và hạng cuối | Q2 |
 | BR-08 | Giải thích mỗi đề xuất cho chuyên viên thẩm định (mục 4.3), gồm ba phần: (1) **SHAP** cho hạng điểm: 3–5 yếu tố làm tăng rủi ro và 3–5 yếu tố làm giảm rủi ro, ghi tên nghiệp vụ, tên cột và giá trị của khách; (2) danh sách **luật bị vi phạm**, kèm tỷ lệ vỡ nợ lịch sử của nhóm vi phạm và hạng của luật; (3) **nguồn quyết định hạng cuối** và mức bị hạ hạng | Q4 |
 | BR-09 | Mô phỏng chính sách (what-if) cho cả danh mục: đổi ngưỡng hạng, bật/tắt từng luật và đổi ngưỡng của luật có tham số (chỉ mô phỏng), hoặc quyết định và hạn mức tối đa của từng hạng, rồi so sánh trước/sau 5 KPI trên mọi hồ sơ đã chấm (tỷ lệ vỡ nợ chỉ trên khoản vay lịch sử): tỷ lệ vỡ nợ của nhóm được duyệt, tiền vay được duyệt (sau hạn mức), dư nợ chịu rủi ro của nhóm được duyệt (Σ hạn mức khuyến nghị × PD), tỷ lệ duyệt và tỷ lệ chuyển thẩm định | Q5 |
-| BR-10 | Giao diện web gồm các trang chính: Overview (dashboard tổng quan), Analytics (OLAP: roll-up, drill-down, slice, dice, pivot và các truy vấn SQL mẫu, BR-03), Explorer (lọc nhóm hồ sơ, so với mọi hồ sơ, xem danh sách hồ sơ), Application details (chi tiết hồ sơ), Playground (mô phỏng chính sách); cuối menu có trang tham khảo Grades & model (hạng và mô hình) và Architecture (sơ đồ thiết kế) | Q1–Q5 |
+| BR-10 | Giao diện web gồm các trang chính: Overview (dashboard tổng quan), Analytics (OLAP: roll-up, drill-down, slice, dice, pivot và các truy vấn SQL mẫu, BR-03), Explorer (lọc nhóm hồ sơ, so với mọi hồ sơ, xem danh sách hồ sơ), Application details (chi tiết hồ sơ), Playground (mô phỏng chính sách), Pipeline (theo dõi các lô dữ liệu được nạp và từng lần dựng kho, chấm điểm, công bố); cuối menu có trang tham khảo Grades & model (hạng và mô hình) và Architecture (sơ đồ thiết kế) | Q1–Q5 |
 | BR-11 | Giải thích cấp danh mục: tổng hợp SHAP trên các khoản vay lịch sử để xếp hạng mức ảnh hưởng của các yếu tố, phục vụ kiểm tra logic mô hình và kiểm tra công bằng | Q1, Q3 |
 
 ### 5.2. Yêu cầu phi chức năng

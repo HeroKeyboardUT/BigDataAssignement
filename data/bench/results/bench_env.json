@@ -1,0 +1,21 @@
+{
+  "platform": "macOS-26.7.3-arm64-arm-64bit",
+  "machine": "arm64",
+  "cpu_count": 8,
+  "python": "3.11.15",
+  "duckdb": "2.0.0",
+  "pandas": "3.1.1",
+  "ram_gb": 32.0,
+  "pyspark": "3.5.10",
+  "java": "OpenJDK 64-Bit Server VM Homebrew (build 17.0.21.0.3+0, mixed mode, sharing)",
+  "spark_settings": {
+    "master": "local[*]",
+    "driver_memory": "8g",
+    "shuffle_partitions": 32,
+    "java_home_candidates": [
+      "/opt/homebrew/opt/openjdk@17",
+      "/usr/local/opt/openjdk@17",
+      "/usr/lib/jvm/java-17-openjdk-amd64"
+    ]
+  }
+}

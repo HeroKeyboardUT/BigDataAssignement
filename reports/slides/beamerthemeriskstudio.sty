@@ -1,4 +1,4 @@
-% Risk Studio beamer theme (CO4031).
+% Risk Studio beamer theme.
 % Reproduces the HTML deck (deck.css): a 1920x1080 px canvas, 128 px margins,
 % Be Vietnam Pro 400/600/800, the teal/ink palette and the footer band.
 %
@@ -142,10 +142,8 @@
 % Footer band (.foot): left 128, bottom 64, 24 px row, page number in a
 % 48 px right-aligned box.
 \newcommand\rs@footer{%
-	\if\relax\detokenize\expandafter{\rs@presenter}\relax\else
-		\rsT[text=rsFootC]{128}{983.6}{\fSmall}{Risk Studio · CO4031}%
-		\rsT[text=rsFootC,anchor=north east]{1720}{983.6}{\fSmall}%
-		{Trình bày: \rs@presenter}%
+	\def\rs@tmp{dark}\ifx\rs@kind\rs@tmp\else
+		\rsT[text=rsFootC]{128}{983.6}{\fSmall}{Risk Studio · HK261}%
 		\rsT[text=rsFootC,anchor=north east]{1792}{983.6}{\fSmall}%
 		{\insertframenumber}%
 	\fi}

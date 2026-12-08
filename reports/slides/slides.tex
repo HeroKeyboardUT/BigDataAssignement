@@ -1,4 +1,4 @@
-% Risk Studio -- slides for the CO4031 presentation (XeLaTeX).
+% Risk Studio -- slides for the presentation (XeLaTeX).
 % Build:  latexmk -xelatex slides.tex
 % Layout mirrors the HTML deck: all coordinates are CSS px on a 1920x1080
 % canvas, origin at the top-left corner, y downwards (see the theme file).
@@ -9,8 +9,8 @@
 % \setbeameroption{show notes on second screen=right}
 % \setbeameroption{show only notes}
 
-\title{Risk Studio – Thuyết trình CO4031}
-\author{Doãn Phương Hùng Cường, Nguyễn Thiên Hào, Nguyễn Khắc Khánh Huy}
+\title{Risk Studio – Thuyết trình Phân tích dữ liệu lớn và Trí tuệ kinh doanh}
+\author{Phạm Quang Hiếu, Nguyễn Thái Vũ Hoàng, Nguyễn Thiên Hào, Trịnh Nguyên Phát}
 
 \begin{document}
 
@@ -18,31 +18,30 @@
 \begin{frame}{Risk Studio}
 	\rsslide[dark]{}{%
 		\rsT[text=rsEyebrowC]{128}{128}{\fEyebrow}%
-		{\MakeUppercase{CO4031 · Kho dữ liệu và Hệ hỗ trợ quyết định · HK261}}
+		{\MakeUppercase{Phân tích dữ liệu lớn và Trí tuệ kinh doanh · HK261}}
 		\rsGradeBars{128}{362.7}
 		\rsT{128}{402.7}{\fBig}{Risk Studio}
 		\rsTw[text=rsTealSoft]{128}{542.7}{1200}{\fHthreeReg}%
 		{Kho dữ liệu và hệ hỗ trợ quyết định thẩm định tín dụng}
-		\rsT[text=rsTealSoft]{128}{788.2}{\fSmallS}{Lớp L02 · Nhóm sinh viên}
-		\rsT{128}{826.6}{\fBody}{Doãn Phương Hùng Cường · 2310381}
+		\rsT[text=rsTealSoft]{128}{744.4}{\fSmallS}{Lớp L01 · Nhóm sinh viên}
+		\rsT{128}{782.8}{\fBody}{Phạm Quang Hiếu · 2310974}
+		\rsT{128}{826.6}{\fBody}{Nguyễn Thái Vũ Hoàng · 2311063}
 		\rsT{128}{870.4}{\fBody}{Nguyễn Thiên Hào · 2310853}
-		\rsT{128}{914.2}{\fBody}{Nguyễn Khắc Khánh Huy · 2311186}
-		\rsT[anchor=north east]{1792}{875.8}{\fBodyS}{GVHD: ThS. Đỗ Thanh Thái}
+		\rsT{128}{914.2}{\fBody}{Trịnh Nguyên Phát · 2312603}
+		\rsT[anchor=north east]{1792}{875.8}{\fBodyS}{GVHD: ThS Bùi Tiến Đức}
 		\rsT[anchor=north east,text=rsMutedC]{1792}{919.6}{\fSmall}%
 		{Dữ liệu: Home Credit Default Risk (Kaggle)}
 	}
 	\note{%
-		Khánh Huy – khoảng 20 giây. Chào thầy và các bạn. Nhóm chúng em gồm ba sinh viên lớp
-		L02: Doãn Phương Hùng Cường, Nguyễn Thiên Hào và Nguyễn Khắc Khánh Huy, dưới sự hướng
-		dẫn của thầy Đỗ Thanh Thái. Đề tài là Risk Studio: kho dữ liệu và hệ hỗ trợ quyết định
-		thẩm định tín dụng trên bộ dữ liệu Home Credit của Kaggle. Em trình bày bài toán và kho
-		dữ liệu, Thiên Hào trình bày phân tích, thang hạng và kết quả chính sách, Hùng Cường demo
-		trực tiếp và trình bày hạn chế.}
+		Khoảng 20 giây. Chào thầy và các bạn. Nhóm chúng em gồm bốn sinh viên lớp
+		L01: Phạm Quang Hiếu, Nguyễn Thái Vũ Hoàng, Nguyễn Thiên Hào và Trịnh Nguyên Phát,
+		dưới sự hướng dẫn của thầy Bùi Tiến Đức. Đề tài là Risk Studio: kho dữ liệu và hệ hỗ
+		trợ quyết định thẩm định tín dụng trên bộ dữ liệu Home Credit của Kaggle.}
 \end{frame}
 
 % ===================================================================== 2
 \begin{frame}{Bài toán thẩm định tín dụng}
-	\rsslide{Khánh Huy}{%
+	\rsslide{}{%
 		\rsHead{01 · Bối cảnh}{Bài toán thẩm định tín dụng}
 		% left column (860 px)
 		\rsT[text=rsTeal]{128}{278.4}{\fBig}{356.255}
@@ -69,7 +68,7 @@
 		\rsTw{1291.67}{811.4}{467.33}{\fBody}{Đổi ngưỡng thì tỷ lệ duyệt và tỷ lệ vỡ nợ đổi ra sao?}
 	}
 	\note{%
-		Khánh Huy – khoảng 50 giây. Home Credit cho vay tiêu dùng với nhóm khách hàng có ít
+		Khoảng 50 giây. Home Credit cho vay tiêu dùng với nhóm khách hàng có ít
 		hoặc không có lịch sử tín dụng. Mỗi hồ sơ là một quyết định cân bằng hai rủi ro: duyệt
 		quá lỏng thì mất vốn, duyệt quá chặt thì mất khách tốt. Thẩm định thủ công lại thiếu
 		nhất quán và khó giải thích. Hệ thống của nhóm đưa ra một trong ba đề xuất: duyệt, thẩm
@@ -81,7 +80,7 @@
 
 % ===================================================================== 3
 \begin{frame}{Người dùng và cấp quyết định}
-	\rsslide{Khánh Huy}{%
+	\rsslide{}{%
 		\rsHead{02 · Người dùng}{Người dùng và cấp quyết định}
 		\rsTable{128}{278.4}{\fBody}{20}{465.92,449.28,748.8}{l,l,l}
 		\rsRow[th]{61.8}{Người dùng & Cấp quyết định & Quyết định cần hỗ trợ}
@@ -107,7 +106,7 @@
 		\rsTw[text=rsMuted]{1313}{822.2}{446}{\fSmall}{Chọn đề xuất cho từng hồ sơ, kèm lý do}
 	}
 	\note{%
-		Khánh Huy – khoảng 50 giây. Hệ thống phục vụ ba nhóm người dùng. Trưởng phòng rủi ro ra
+		Khoảng 50 giây. Hệ thống phục vụ ba nhóm người dùng. Trưởng phòng rủi ro ra
 		quyết định chiến lược và chiến thuật: đặt ngưỡng hạng, các luật và chính sách cho từng
 		hạng. Chuyên viên thẩm định ra quyết định tác nghiệp trên từng hồ sơ. Ban điều hành giám
 		sát qua các KPI. Thẩm định tín dụng là quyết định bán cấu trúc: một phần mô hình hoá
@@ -119,7 +118,7 @@
 
 % ===================================================================== 4
 \begin{frame}{Dữ liệu nguồn}
-	\rsslide{Khánh Huy}{%
+	\rsslide{}{%
 		\rsHead{03 · Kho dữ liệu}{Dữ liệu nguồn}
 		\rsT[text=rsTeal]{128}{278.4}{\fBig}{8}
 		\rsT[text=rsMuted]{128}{394.4}{\fSmall}{bảng CSV từ Kaggle}
@@ -146,7 +145,7 @@
 		{Dữ liệu gốc chỉ có số ngày tính lùi, nên ngày được sinh bằng hcdw synth-dates.}
 	}
 	\note{%
-		Khánh Huy – khoảng 40 giây. Dữ liệu nguồn là bộ Home Credit Default Risk trên Kaggle: 8
+		Khoảng 40 giây. Dữ liệu nguồn là bộ Home Credit Default Risk trên Kaggle: 8
 		bảng CSV, khoảng 2,7 GB và khoảng 58,5 triệu dòng. Bảng application là trung tâm; tập
 		train có nhãn TARGET nên đóng vai khoản vay lịch sử, tập test chưa có nhãn nên đóng vai
 		hồ sơ mới. Các bảng còn lại là lịch sử tín dụng: bureau, hồ sơ cũ, trả góp, POS và thẻ.
@@ -158,7 +157,7 @@
 
 % ===================================================================== 5
 \begin{frame}{Kiến trúc tổng thể}
-	\rsslide{Khánh Huy}{%
+	\rsslide{}{%
 		\rsHead{04 · Kho dữ liệu}{Kiến trúc tổng thể}
 		\begin{scope}[shift={(128,278.4)}]
 			\fill[rsBand,rounded corners=16\rspx] (0,0) rectangle ++(1664,352);
@@ -187,7 +186,7 @@
 		\end{scope}
 	}
 	\note{%
-		Khánh Huy – khoảng 50 giây. Hệ thống chia hai phần. Phần offline chạy bằng dòng lệnh
+		Khoảng 50 giây. Hệ thống chia hai phần. Phần offline chạy bằng dòng lệnh
 		hcdw: ETL đọc 8 file CSV của Kaggle và nguồn ngày mô phỏng, làm sạch, gộp, nạp vào một
 		file DuckDB gồm ba lược đồ staging, dw và mart. Sau đó bước train học mô hình LightGBM
 		ngay trên kho, và bước score chấm mọi hồ sơ rồi ghi kết quả hạng A đến E trở lại kho.
@@ -199,7 +198,7 @@
 
 % ===================================================================== 6
 \begin{frame}{Mô hình đa chiều}
-	\rsslide{Khánh Huy}{%
+	\rsslide{}{%
 		\rsHead{05 · Kho dữ liệu}{Mô hình đa chiều}
 		\rsT[text=rsTeal]{128}{278.4}{\fBig}{4}
 		\rsT{128}{394.4}{\fBody}{bảng sự kiện (fact)}
@@ -240,7 +239,7 @@
 		{Hai fact chính dùng chung dim\_customer và dim\_time, nên phân tích chéo (drill-across) được từ hồ sơ vay sang khoản vay bureau.}
 	}
 	\note{%
-		Khánh Huy – khoảng 45 giây. Kho dữ liệu gồm 4 bảng sự kiện và 8 bảng chiều. Phần phân
+		Khoảng 45 giây. Kho dữ liệu gồm 4 bảng sự kiện và 8 bảng chiều. Phần phân
 		tích là một fact constellation: fact\_loan\_application có hạt là một hồ sơ vay,
 		fact\_bureau\_credit có hạt là một khoản vay ở bureau. Hai fact dùng chung chiều khách
 		hàng và chiều thời gian, nên có thể phân tích chéo. dim\_time đóng nhiều vai, ví dụ ngày
@@ -252,7 +251,7 @@
 
 % ===================================================================== 7
 \begin{frame}{ETL và cổng chất lượng}
-	\rsslide{Khánh Huy}{%
+	\rsslide{}{%
 		\rsHead{06 · Kho dữ liệu}{ETL và cổng chất lượng}
 		\begin{scope}[shift={(128,278.4)}]
 			\rsNode{plain}{0}{0}{320}{150}{1 · Extract}{8 CSV + ngày mô phỏng vào staging}
@@ -277,19 +276,19 @@
 		\end{scope}
 	}
 	\note{%
-		Khánh Huy – khoảng 45 giây. Quy trình ETL đi qua các bước extract, clean, aggregate và
+		Khoảng 45 giây. Quy trình ETL đi qua các bước extract, clean, aggregate và
 		load. Extract đọc 8 file CSV và nguồn ngày mô phỏng vào staging; clean áp dụng mười quy
 		tắc làm sạch R1 đến R10; aggregate gộp lịch sử tín dụng về một dòng mỗi khách; load nạp
 		các bảng chiều, bảng sự kiện và view phân tích. Mọi bước ghi vào một file tạm. Sau đó
 		cổng chất lượng chạy 50 kiểm tra như khoá chính, khoá ngoại, số dòng và đối soát tổng
 		tiền. Nếu tất cả đạt, file tạm thay kho đang dùng; nếu có kiểm tra không đạt, file tạm
 		bị xoá, kho cũ giữ nguyên. Toàn bộ ETL mất khoảng 15 giây, và khoảng 1,5 phút nếu chạy
-		thêm train và chấm điểm. Tiếp theo, Thiên Hào sẽ trình bày phần phân tích.}
+		thêm train và chấm điểm. Tiếp theo là phần phân tích.}
 \end{frame}
 
 % ===================================================================== 8
 \begin{frame}{KPI chính}
-	\rsslide{Thiên Hào}{%
+	\rsslide{}{%
 		\rsHead{07 · Phân tích}{KPI chính}
 		% 3 x 2 grid, columns 533.33 px, gap 32
 		\rsCard{128}{278.4}{533.33}{284.2}
@@ -322,7 +321,7 @@
 		{Tỷ lệ vỡ nợ chỉ tính được trên khoản vay lịch sử. Tiền giữ đơn vị gốc.}
 	}
 	\note{%
-		Thiên Hào – khoảng 1 phút. Đây là năm KPI chính trên trang Overview. Mỗi ô ghi rõ phạm
+		Khoảng1 phút. Đây là năm KPI chính trên trang Overview. Mỗi ô ghi rõ phạm
 		vi. Trên mọi hồ sơ đã chấm, chính sách hiện hành duyệt 51,86\% và chuyển thẩm định thêm
 		39,54\%. Dư nợ cấp mới là 209,4 tỷ, và dư nợ chịu rủi ro, tức tổng tiền vay nhân xác
 		suất vỡ nợ, là 15,76 tỷ, giữ nguyên đơn vị tiền trong dữ liệu gốc. Riêng tỷ lệ vỡ nợ
@@ -333,7 +332,7 @@
 
 % ===================================================================== 9
 \begin{frame}{OLAP trên trang Analytics}
-	\rsslide{Thiên Hào}{%
+	\rsslide{}{%
 		\rsHead{08 · Phân tích}{OLAP trên trang Analytics}
 		\rsTable{128}{278.4}{\fBody}{20}{276,644}{l,l}
 		\rsRow[th]{61.8}{Phép OLAP & Thao tác trên Analytics}
@@ -349,7 +348,7 @@
 		\rsShot{1100}{128}{692}{792}{images/page_analytics.png}
 	}
 	\note{%
-		Thiên Hào – khoảng 1 phút. Trang Analytics minh hoạ các phép OLAP trên cùng một khối dữ
+		Khoảng1 phút. Trang Analytics minh hoạ các phép OLAP trên cùng một khối dữ
 		liệu. Slice là thêm một chip lọc cố định một chiều; dice là nhiều chip trên từ hai
 		chiều. Roll-up và drill-down là đổi Interval giữa năm, quý, tháng, hoặc dùng nút mũi
 		tên, thêm và bỏ chiều trên bảng Cube. Pivot là nút đổi hàng và cột. Bấm một ô sẽ mở
@@ -361,7 +360,7 @@
 
 % ===================================================================== 10
 \begin{frame}{Insight từ dữ liệu}
-	\rsslide{Thiên Hào}{%
+	\rsslide{}{%
 		\rsHead{09 · Phân tích}{Insight từ dữ liệu}
 		% left: default rate by credit history
 		\rsCard{128}{278.4}{808}{619.6}
@@ -393,7 +392,7 @@
 		\fill[rsNodeLine] (1017,791) rectangle ++(744,2);
 	}
 	\note{%
-		Thiên Hào – khoảng 1 phút. Hai insight chính. Thứ nhất, lịch sử tín dụng ảnh hưởng rõ
+		Khoảng1 phút. Hai insight chính. Thứ nhất, lịch sử tín dụng ảnh hưởng rõ
 		đến khả năng trả nợ: khách đang quá hạn ở bureau vỡ nợ 16,11\%, gấp đôi mức chung
 		8,07\%; khách không có dữ liệu bureau vỡ nợ 10,12\%, còn khách có lịch sử sạch chỉ
 		7,62\%. Đây là lý do lịch sử tín dụng là thuộc tính đầu tiên của luật phân khúc. Thứ
@@ -404,7 +403,7 @@
 
 % ===================================================================== 11
 \begin{frame}{Thang hạng A–E}
-	\rsslide{Thiên Hào}{%
+	\rsslide{}{%
 		\rsHead{10 · Hỗ trợ quyết định}{Thang hạng A–E}
 		\begin{scope}[shift={(128,278.4)}]
 			\rsNode{plain}{0}{82}{240}{136}{Hồ sơ}{dữ liệu trong kho}
@@ -434,7 +433,7 @@
 				\rsT[text=rsMuted]{\cx+29}{862.6}{\fSmall}{\m}}
 	}
 	\note{%
-		Thiên Hào – khoảng 1 phút 10 giây. Hệ hỗ trợ quyết định dùng một thang hạng A đến E duy
+		Khoảng1 phút 10 giây. Hệ hỗ trợ quyết định dùng một thang hạng A đến E duy
 		nhất, xác định theo xác suất vỡ nợ với các ngưỡng 1, 7, 13 và 20\%. Mỗi hồ sơ được đánh
 		giá từ hai nguồn. Hạng điểm đến từ PD do mô hình ước lượng. Hạng luật là hạng xấu nhất
 		trong các luật mà hồ sơ vi phạm; không vi phạm luật nào thì không có hạng luật. Hạng
@@ -445,7 +444,7 @@
 
 % ===================================================================== 12
 \begin{frame}{Mô hình PD và luật}
-	\rsslide{Thiên Hào}{%
+	\rsslide{}{%
 		\rsHead{11 · Hỗ trợ quyết định}{Mô hình PD và luật}
 		\rsT{128}{278.4}{\fHthree}{26 đặc trưng, 7 nhóm}
 		\rsT[text=rsTeal]{128}{335.6}{\fBodyS}{1}
@@ -476,7 +475,7 @@
 		{Vỡ nợ: tỷ lệ vỡ nợ lịch sử của nhóm vi phạm, quy về thang A–E thành hạng của luật.}
 	}
 	\note{%
-		Thiên Hào – khoảng 50 giây. Mô hình PD là LightGBM với kiểm định chéo 5 phần, dùng 26
+		Khoảng50 giây. Mô hình PD là LightGBM với kiểm định chéo 5 phần, dùng 26
 		đặc trưng chia thành bảy nhóm: điểm tín dụng ngoài, tiền vay và thu nhập, các tỷ lệ suy ra,
 		nhân khẩu và việc làm, lịch sử ở Credit Bureau, hồ sơ cũ tại Home Credit và lịch sử trả nợ.
 		Nhóm ảnh hưởng mạnh nhất là điểm tín dụng ngoài. Mỗi khoản vay lịch sử nhận PD từ một mô
@@ -490,7 +489,7 @@
 
 % ===================================================================== 13
 \begin{frame}{Kết quả chính sách}
-	\rsslide[accent]{Thiên Hào}{%
+	\rsslide[accent]{}{%
 		\rsHead{12 · Hỗ trợ quyết định}{Kết quả chính sách}
 		\fill[rsPage,rounded corners=16\rspx] (128,278.4) rectangle ++(1664,256.8);
 		\rsT[text=rsInk]{160}{310.4}{\fSmallS}{Đề xuất trên mọi hồ sơ đã chấm (356.255)}
@@ -513,7 +512,7 @@
 		{hồ sơ bị luật hạ hạng so với hạng điểm (mọi hồ sơ)}
 	}
 	\note{%
-		Thiên Hào – khoảng 50 giây. Với chính sách mặc định, trên mọi hồ sơ đã chấm, hệ thống đề
+		Khoảng50 giây. Với chính sách mặc định, trên mọi hồ sơ đã chấm, hệ thống đề
 		xuất duyệt 51,86\%, chuyển thẩm định thêm 39,54\% và từ chối 8,59\%. Kết quả quan trọng
 		nhất: nhóm được duyệt chỉ vỡ nợ 3,37\%, so với 8,07\% của toàn bộ khoản vay lịch sử, tức
 		chưa bằng một nửa. Luật đã hạ hạng 13,55\% hồ sơ so với hạng điểm. Khối lượng thẩm định
@@ -523,7 +522,7 @@
 
 % ===================================================================== 14
 \begin{frame}{Mô phỏng chính sách trên Playground}
-	\rsslide{Thiên Hào}{%
+	\rsslide{}{%
 		\rsHead{13 · Hỗ trợ quyết định}{Mô phỏng chính sách trên Playground}
 		\rsTable{128}{278.4}{\fSmall}{20}{179.2,286.72,197.12,232.96}{l,l,r,r}
 		\rsRow[th]{88.8}{Preset & Thay đổi & Approval rate & Default rate (approved)}
@@ -539,18 +538,18 @@
 		\rsShot{1072}{278.4}{720}{640}{images/page_playground.png}
 	}
 	\note{%
-		Thiên Hào – khoảng 50 giây. Trang Playground cho trưởng phòng rủi ro thử chính sách
+		Khoảng50 giây. Trang Playground cho trưởng phòng rủi ro thử chính sách
 		trước khi áp dụng. Có thể đổi ngưỡng hạng, quyết định và hạn mức của từng hạng, bật tắt
 		từng luật. Bảng bên trái là bốn preset so với hiện hành. Chuyển hạng C sang duyệt nâng
 		tỷ lệ duyệt lên 74,90\% nhưng vỡ nợ nhóm duyệt tăng lên 4,87\%. Siết ngưỡng làm vỡ nợ
 		giảm còn 2,22\% nhưng chỉ duyệt 29,31\%. Tắt luật thì duyệt 61,74\% và vỡ nợ 3,52\%.
 		Không có phương án nào vừa duyệt nhiều vừa ít vỡ nợ, nên Playground giúp người quyết
-		định thấy rõ đánh đổi. Tiếp theo, Hùng Cường sẽ demo trực tiếp trên web.}
+		định thấy rõ đánh đổi. Tiếp theo là phần demo trực tiếp trên web.}
 \end{frame}
 
 % ===================================================================== 15
 \begin{frame}{Demo trực tiếp}
-	\rsslide{Hùng Cường}{%
+	\rsslide{}{%
 		\rsHead{14 · Demo}{Demo trực tiếp}
 		% five demo steps; card 4 (the worked case) has a 2 px teal border
 		\foreach \y/\h/\n/\t/\s in {
@@ -572,7 +571,7 @@
 		\rsT[text=rsMuted]{936}{890.4}{\fSmall}{Ngày trên giao diện là ngày mô phỏng.}
 	}
 	\note{%
-		Hùng Cường – khoảng 2 phút 20 giây, chuyển sang trình duyệt. Một: Overview, chỉ năm KPI
+		Khoảng2 phút 20 giây, chuyển sang trình duyệt. Một: Overview, chỉ năm KPI
 		và biểu đồ tỷ lệ vỡ nợ theo lịch sử tín dụng. Hai: Analytics, thêm một chip lọc, đổi
 		Interval sang Year để roll-up, rồi bấm nút đổi hàng cột. Ba: Explorer, lọc một nhóm và
 		so với mọi hồ sơ. Bốn: mở Application details, hồ sơ 257416. Hạng điểm là C, nhưng hồ sơ
@@ -585,7 +584,7 @@
 
 % ===================================================================== 16
 \begin{frame}{Hạn chế và hướng phát triển}
-	\rsslide{Hùng Cường}{%
+	\rsslide{}{%
 		\rsHead{15 · Đánh giá}{Hạn chế và hướng phát triển}
 		\rsT[text=rsMuted]{128}{278.4}{\fSmallS}{Hạn chế}
 		\rsT[text=rsTeal]{992}{278.4}{\fSmallS}{Hướng phát triển}
@@ -609,7 +608,7 @@
 				\rsT[text=rsMuted]{1020}{\y+57.8}{\fSmall}{\d}}
 	}
 	\note{%
-		Hùng Cường – khoảng 45 giây. Nhóm nhận thấy năm hạn chế chính, mỗi hạn chế có một hướng
+		Khoảng45 giây. Nhóm nhận thấy năm hạn chế chính, mỗi hạn chế có một hướng
 		khắc phục. Một, ngày là dữ liệu mô phỏng, nên cần ngày thật và nạp tăng dần. Hai, bộ
 		hiệu chỉnh PD được khớp và đo trên cùng dữ liệu, nên cần một tập holdout để kiểm định
 		thật. Ba, luật làm tỷ lệ duyệt giảm gần 10 điểm phần trăm nhưng vỡ nợ nhóm duyệt chỉ
@@ -623,19 +622,16 @@
 	\rsslide[dark]{}{%
 		\rsGradeBars{128}{392.2}
 		\rsT{128}{436.2}{\fBig}{Cảm ơn · Hỏi đáp}
-		\rsT[text=rsTealSoft]{128}{580.2}{\fHthreeReg}%
-		{Doãn Phương Hùng Cường · Nguyễn Thiên Hào · Nguyễn Khắc Khánh Huy}
+		\rsTw[text=rsTealSoft]{128}{580.2}{1664}{\fHthreeReg}%
+		{Phạm Quang Hiếu · Nguyễn Thái Vũ Hoàng · Nguyễn Thiên Hào · Trịnh Nguyên Phát}
 		\rsT[text=rsMutedC]{128}{655.4}{\fSmall}%
-		{Risk Studio · CO4031 HK261 · Lớp L02 · GVHD: ThS. Đỗ Thanh Thái}
+		{Risk Studio · Phân tích dữ liệu lớn và Trí tuệ kinh doanh · HK261 · Lớp L01 · GVHD: ThS Bùi Tiến Đức}
 	}
 	\note{%
-		Hùng Cường – khoảng 15 giây. Phần trình bày của nhóm đến đây là kết thúc. Tóm lại, nhóm
+		Khoảng 15 giây. Phần trình bày của nhóm đến đây là kết thúc. Tóm lại, nhóm
 		đã xây dựng một kho dữ liệu từ 8 bảng Kaggle, một hệ hỗ trợ quyết định xếp hạng A đến E
 		kèm giải thích, và một trang mô phỏng chính sách. Cảm ơn thầy và các bạn đã lắng nghe;
-		nhóm rất mong nhận được câu hỏi và góp ý. Gợi ý phân công khi trả lời, theo bảng phân
-		công trong báo cáo: yêu cầu nghiệp vụ, KPI và hệ hỗ trợ quyết định (thang hạng, mô hình,
-		luật, chính sách, Playground) do Thiên Hào; kho dữ liệu, ETL, OLAP, backend và giao diện
-		web do Khánh Huy; đánh giá kết quả, hạn chế, hướng phát triển và báo cáo do Hùng Cường.}
+		nhóm rất mong nhận được câu hỏi và góp ý.}
 \end{frame}
 
 \end{document}

@@ -56,7 +56,7 @@
 
 % --- Graphics and figures ---
 \RequirePackage{graphicx,tikz}
-\RequirePackage{wrapfig}
+\IfFileExists{wrapfig.sty}{\RequirePackage{wrapfig}}{}
 % Mermaid diagrams: each diagrams/<name>.mmd has a pre-rendered vector diagrams/<name>.mmd.pdf next to it
 % (regenerate after editing the .mmd), so the report builds without mermaid-cli.
 % The height cap keeps short diagrams from being blown up to the full text width.
@@ -178,13 +178,14 @@
 \newcommand{\@upperuniname}{ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH}
 \newcommand{\@uniname}{TRƯỜNG ĐẠI HỌC BÁCH KHOA}
 \newcommand{\@deptname}{KHOA KHOA HỌC \& KỸ THUẬT MÁY TÍNH}
-\newcommand{\@coursename}{Kho Dữ liệu và Hệ hỗ trợ Quyết định\\CO4031 -- HK261}
+\newcommand{\@coursename}{Phân tích dữ liệu lớn và Trí tuệ kinh doanh\\HK261}
 \newcommand{\@reporttype}{Báo cáo Bài tập lớn}
 \renewcommand{\@title}{Quy trình Thẩm định Tín dụng\\Home Credit Default Risk}
-\newcommand{\@advisor}{& Thạc sĩ Đỗ Thanh Thái}
-\newcommand{\@stuname}{& Doãn Phương Hùng Cường & L02 2310381\\
-	& Nguyễn Thiên Hào & L02 2310853\\
-	& Nguyễn Khắc Khánh Huy & L02 2311186}
+\newcommand{\@advisor}{& ThS Bùi Tiến Đức}
+\newcommand{\@stuname}{& Phạm Quang Hiếu & L01 2310974\\
+	& Nguyễn Thái Vũ Hoàng & L01 2311063\\
+	& Nguyễn Thiên Hào & L01 2310853\\
+	& Trịnh Nguyên Phát & L01 2312603}
 \newcommand{\stuname}[1]{\renewcommand{\@stuname}{#1}}
 \newcommand{\@reportplace}{Thành phố Hồ Chí Minh}
 \newcommand{\reportplace}[1]{\renewcommand{\@reportplace}{#1}}
@@ -319,11 +320,9 @@
 		\vfill
 		\bfseries
 		\begin{tabular}{c}
-			\LARGE\@coursename                                              \\
+			\Large\@coursename                                              \\
 			{}                                                              \\
 			\midrule                                                        \\
-			\href{https://github.com/LoveTechwCat/home-credit-dw}{Mã Nguồn} \\
-			\Large\@reporttype                                              \\
 			{}                                                              \\
 			\Large\parbox[c]{0.9\linewidth}{\centering \@title}             \\
 			{}                                                              \\
